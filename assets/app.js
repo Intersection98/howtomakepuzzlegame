@@ -312,12 +312,13 @@
       $$('[data-sound-event]').forEach(el=>el.classList.toggle('selected',el.dataset.soundEvent===kind));
       status.textContent=`刚才：${labels[kind]}${enabled?' · 声音跟着操作发生。':' · 音效已关闭，对比一下手感。'}`;
     };
-    const stopReplay=()=>{
+    const stopReplay=(cancelVictory=true)=>{
       playing=false;clearTimeout(timer);controller?.abort();controller=null;
-      clearTimeout(winTimer);winTimer=null;
+      if(cancelVictory){clearTimeout(winTimer);winTimer=null;}
+      view.art?.release?.();
       replayButton.textContent='演示一遍';
     };
-    const view=addView('sound-game',level,{originalInput:true,onAction:action=>{
+    const view=addView('sound-game',level,{originalInput:true,originalFeedback:true,soundEnabled:()=>enabled,onAction:action=>{
       if(playing&&!applying)stopReplay();
       clearTimeout(winTimer);winTimer=null;
       if(action.kind==='blocked'){
@@ -332,7 +333,7 @@
       const arrived=after.paths.some((path,k)=>path.at(-1)===level.homes[k]&&before.paths[k].at(-1)!==level.homes[k]);
       if(arrived){music.home();feedback('home');}
       if(Puzzles.won(level,after)&&!Puzzles.won(level,before)){
-        winTimer=setTimeout(()=>{winTimer=null;if(!view.disposed&&Puzzles.won(level,view.state)){music.victory();feedback('victory');}},450);
+        winTimer=setTimeout(()=>{winTimer=null;if(!view.disposed&&Puzzles.won(level,view.state)){view.art?.victory?.();music.victory();feedback('victory');}},matchMedia('(prefers-reduced-motion: reduce)').matches?320:560);
       }
     }});
     const unlock=()=>{if(playing&&!applying)stopReplay();music.unlock();};
@@ -342,6 +343,7 @@
     soundButton.setAttribute('aria-pressed',String(enabled));
     soundButton.onclick=()=>{
       enabled=!enabled;saved.soundDemo=enabled;persist();music.setEnabled(enabled);
+      view.render();
       soundButton.textContent=enabled?'音效：开':'音效：关';
       soundButton.setAttribute('aria-pressed',String(enabled));
       if(enabled)music.feedback(440,.1);
@@ -362,7 +364,7 @@
       const next=()=>{
         if(!playing||current.signal.aborted)return;
         const action=actions[index++];
-        if(!action){stopReplay();return;}
+        if(!action){stopReplay(false);return;}
         applying=true;view.active=action.k;const ok=view.step(action.dest);applying=false;
         if(!ok&&!action.blocked){stopReplay();return;}
         timer=setTimeout(next,480);

@@ -157,6 +157,7 @@
         this.el.querySelector('.skin')?.addEventListener('click', () => { this.cat = !this.cat; this.el.querySelector('.skin').textContent = this.cat ? '换成数字' : '换成猫咪'; this.render(); });
         this.el.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => this.direction(b.dataset.dir)));
         this.board.addEventListener('keydown', e => {
+          if(options.originalInput&&e.key==='Escape'){this.drag=null;this.stopRetract();this.art?.release?.();this.render();return;}
           if(options.originalInput&&e.key.toLowerCase()==='s'){e.preventDefault();this.stopRetract();this.retract();return;}
           const dir = { ArrowUp: 'up', ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', w: 'up', a: 'left', s: 'down', d: 'right' }[e.key];
           if (dir) { e.preventDefault(); this.direction(dir); }
@@ -180,6 +181,10 @@
         this.board.addEventListener('pointermove', e => {
           if (!this.drag) return;
           const r = this.board.getBoundingClientRect();
+          if(options.originalFeedback&&this.cell(e.clientX,e.clientY)<0){
+            this.action('blocked',undefined,true,{direction:{x:e.clientX<r.left?-1:e.clientX>=r.right?1:0,y:e.clientY<r.top?-1:e.clientY>=r.bottom?1:0}});
+            return;
+          }
           const distance = Math.hypot(e.clientX-this.drag.x, e.clientY-this.drag.y);
           const samples = Math.max(1, Math.ceil(distance / (r.width / level.n / 5)));
           for (let i = 1; i <= samples; i++) {
@@ -188,7 +193,7 @@
           }
           this.drag = { x: e.clientX, y: e.clientY };
         });
-        for (const event of ['pointerup','pointercancel','lostpointercapture']) this.board.addEventListener(event, () => { this.drag = null; });
+        for (const event of ['pointerup','pointercancel','lostpointercapture']) this.board.addEventListener(event, () => { this.drag = null; if(options.originalFeedback){this.art?.release?.();this.render();} });
         this.render();
       }
       cell(px, py) {
@@ -201,18 +206,24 @@
         return x < 0 || y < 0 || x >= this.level.n || y >= this.level.n ? -1 : y*this.level.n+x;
       }
       direction(dir) {
+        if(this.options.originalFeedback)this.stopRetract();
         const head = this.state.paths[this.active].at(-1);
-        this.step(head + { up: -this.level.n, left: -1, down: this.level.n, right: 1 }[dir]);
+        const dest=head + { up: -this.level.n, left: -1, down: this.level.n, right: 1 }[dir];
+        if(this.options.originalFeedback&&(dest<0||dest>=this.level.n**2||!near(head,dest,this.level.n))){
+          const direction={up:{x:0,y:-1},left:{x:-1,y:0},down:{x:0,y:1},right:{x:1,y:0}}[dir];
+          this.action('blocked',undefined,true,{direction});return;
+        }
+        this.step(dest);
       }
       step(dest, quiet = false) {
         if(this.options.originalInput&&dest===this.state.paths[this.active].at(-1))return true;
         if(this.options.originalInput&&!near(this.state.paths[this.active].at(-1),dest,this.level.n)){
-          this.message('边缘挡住了，换个方向试试。');this.action('blocked',undefined,true);return false;
+          this.message('边缘挡住了，换个方向试试。');this.action('blocked',undefined,true,{dest});return false;
         }
         const result = move(this.level, this.state, this.active, dest);
         if (!result.state) {
-          if (!quiet) { this.message(result.error); this.board.classList.remove('feedback-shake'); void this.board.offsetWidth; this.board.classList.add('feedback-shake'); }
-          this.action('blocked');
+          if (!quiet) { this.message(result.error); if(!this.options.originalFeedback){this.board.classList.remove('feedback-shake'); void this.board.offsetWidth; this.board.classList.add('feedback-shake');} }
+          this.action('blocked',undefined,false,{dest});
           return false;
         }
         this.history.push(clone(this.state)); this.state = result.state; this.version++; this.render(); this.changed(); this.action('move',this.history.at(-1)); return true;
@@ -241,14 +252,18 @@
         if(path.length<=1){this.message('猫猫已经缩成小小一团啦。');return false;}
         return this.trimTo(path.length-1,remember);
       }
-      stopRetract() { clearInterval(this.retractTimer);this.retractTimer=null; }
-      action(kind,before,silent=false) { this.options.onAction?.({kind,cat:this.active,before:before&&clone(before),after:clone(this.state),silent}); }
+      stopRetract() { clearInterval(this.retractTimer);this.retractTimer=null;this.art?.release?.(); }
+      action(kind,before,silent=false,details={}) {
+        if(!this.options.onAction&&!this.art?.feedback)return;
+        const event={kind,cat:this.active,before:before&&clone(before),after:clone(this.state),silent,...details};
+        this.art?.feedback?.(event);this.options.onAction?.(event);
+      }
       changed() { this.options.onChange?.(clone(this.state)); }
       message(text) { this.status.textContent = text; this.status.classList.toggle('success', won(this.level, this.state)); }
       render() {
         if(this.cat){
-          if(!this.art)this.art=Project.stage(this.board,this.level);
-          this.art.render(this.state,this.active);
+          if(!this.art)this.art=Project.stage(this.board,this.level,{originalFeedback:this.options.originalFeedback});
+          this.art.render(this.state,this.active,{dragging:Boolean(this.drag),sound:this.options.soundEnabled?.()!==false});
         }else{
           this.art?.destroy();this.art=null;
           this.board.innerHTML=renderSVG(this.level,this.state,false,this.active);

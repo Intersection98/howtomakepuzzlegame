@@ -644,7 +644,7 @@ function toLayout(level){
   return {size:5,starts:level.starts.map(map),homes:level.homes.map(map),walkable:level.walkable.map(map),crates:level.crates.map(map),
     cratePushers:'all',gates:(level.gates||[]).map(g=>({button:map(g.plate),door:map(g.door),axis:g.axis||'free'}))};
 }
-function stage(host,level){
+function stage(host,level,options={}){
   host.classList.add('project-board');host.innerHTML='<canvas></canvas>';
   const layout=toLayout(level),canvas=host.querySelector('canvas'),size=level.n*100;
   canvas.width=size;canvas.height=size;canvas.getContext('2d').drawImage(paper.createBoardPaper(),0,0);
@@ -659,8 +659,10 @@ function stage(host,level){
   host.querySelectorAll('.nests-layer,.cats-layer,.wooden-boxes,.gate-illustration,.crate-illustration').forEach(n=>n.style.filter='url(#'+fid+')');
   const map=c=>level.projectLayout?c:Math.floor(c/level.n)*5+c%level.n;
   const pos=c=>({x:(c%5+.5)*100,y:(Math.floor(c/5)+.5)*100});
+  const feedback=options.originalFeedback?TutorialFeedback.create({canvas,art,mechanics,layout,catStyles:catalog.customCats(layout)}):null;
   return {
-    render(state,active=-1){
+    render(state,active=-1,context={}){
+      if(feedback){feedback.render(state,active,context);return;}
       const paths=state.paths.map(p=>p.map(map)),boxes=state.crates.map(map);
       const facts=grid.createGridPuzzle(layout).facts(paths,boxes);
       const opening=layout.gates?(facts.gates||[]).map(g=>Number(g.open)):Number(facts.open);
@@ -668,7 +670,10 @@ function stage(host,level){
       mechanics.render(1000,facts,opening,done?(full?4:5):0,0,paths,boxes,paths.map(p=>pos(p.at(-1))));
       paths.forEach((p,i)=>art.render(i,p.map(pos),pos(p.at(-1)),0,i===active,p.at(-1)===layout.homes[i],0,{moving:false,state:p.at(-1)===layout.homes[i]?'home':'idle',dragging:i===active}));
     },
-    destroy(){art.destroy();mechanics.destroy();defs.remove();host.classList.remove('project-board');}
+    feedback:feedback?event=>feedback.feedback(event):undefined,
+    victory:feedback?()=>feedback.victory():undefined,
+    release:feedback?()=>feedback.release():undefined,
+    destroy(){feedback?.destroy();art.destroy();mechanics.destroy();defs.remove();host.classList.remove('project-board');}
   };
 }
 let serial=0;
