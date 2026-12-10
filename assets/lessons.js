@@ -3,6 +3,7 @@ window.Lessons=(()=>{
   titles.splice(3,0,'独立游戏案例 · 14种扫雷变体','独立游戏案例 · 沉星之序');
   titles.unshift('一些常见的游戏类别');
   titles.splice(13,0,'继续打磨细节');
+  titles.splice(14,0,'部署与发布');
   const chapterHeading=(n,title,text,author='')=>`<div class="chapter-heading"><div class="eyebrow">CHAPTER ${String(n).padStart(2,'0')} / ${titles.length}</div><h1>${title}</h1>${author?`<p class="case-author">作者：${author}</p>`:''}<p class="lede">${text}</p></div>`;
   const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===11?titles.length:n===0?0:(renumber&&n>=4?n+2:n)+1,title,text,author);
   const points=items=>`<div class="points">${items.map(([title,text])=>`<div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>`;
@@ -14,6 +15,9 @@ window.Lessons=(()=>{
     evaluate([a,b,c]){return [!b,!c,!a&&!b];}
   };
   const prompts={
+    installSpace:'请从以下地址下载互动空间 Skill 进行安装及创作引导：https://lf3-developer-sign.bytemastatic.com/mgplatform/uploads/interaction-space-skills/20261124-e57ee7363c0ebb37/interactive-space.zip?lk3s=280c9438&x-expires=2111118122&x-signature=8U5ejR2nQPnzJtDQmIgLc2fZsBY%3D',
+    authorizeSpace:'帮我完成mcp配置和授权',
+    previewSpace:'上传并获取体验二维码',
     numberLevel:`做一个 5×5 的数连游戏，按照数量的规则，相同数字相连并且需要铺满盘面，需要验证有解。使用网页实现，需要验证可以通关。需要提供撤销、重试、提示功能。需要适配网页端和移动端。`,
     agent:`做一个可离线打开的逻辑解谜小游戏。先完成数连原型：5×5 棋盘、两对数字、必须铺满所有可走格；正交连接，不能交叉或经过其他端点。支持拖动、点击、键盘、重置与撤销。
 先定义 level、state、move 和 won，再实现界面。输入和求解器共用规则。实际打开网页，回放正确解，检查非法动作、撤销和快速拖动。交付 HTML 和验证结果。`,
@@ -96,11 +100,19 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
         </div>
         <p id="sound-demo-status" class="callout" aria-live="polite">点击「演示一遍」，或直接拖动猫猫试试。</p>
       </div>
-    </div><a class="polish-game-link" href="https://www.bilibili.com/toy/stretchycats/index.html" target="_blank" rel="noopener">打开原版游戏 ↗</a>`);
+    </div><a class="button polish-game-link" href="https://www.bilibili.com/toy/stretchycats/index.html" target="_blank" rel="noopener">体验完整游戏</a>`);
+  content.splice(14,0,()=>`${chapterHeading(15,'部署与发布','把做好的小游戏，发布到抖音互动空间。')}
+    <div class="publish-steps">
+      <article class="card publish-step publish-install"><span class="big-number">01</span><div><div class="publish-step-heading"><h2>安装 Skill<span class="publish-install-subtitle">，开始创作</span></h2><button class="button secondary publish-copy" data-copy-prompt="installSpace">复制安装指令</button></div><p>复制指令发给 Agent，安装后描述玩法。</p><textarea class="publish-install-command" readonly rows="3" aria-label="互动空间 Skill 完整安装指令" spellcheck="false">${prompts.installSpace.replaceAll('&','&amp;')}</textarea></div></article>
+      <article class="card publish-step"><span class="big-number">02</span><div><div class="publish-step-heading"><h2>配置与授权</h2><button class="button secondary publish-copy" data-copy-prompt="authorizeSpace">复制</button></div><blockquote>帮我完成mcp配置和授权</blockquote><p>在授权页面点击确认。</p></div></article>
+      <article class="card publish-step"><span class="big-number">03</span><div><div class="publish-step-heading"><h2>上传，扫码试玩</h2><button class="button secondary publish-copy" data-copy-prompt="previewSpace">复制</button></div><blockquote>上传并获取体验二维码</blockquote><p>用抖音扫码试玩，录屏反馈问题，再让 Agent 调整。</p></div></article>
+      <article class="card publish-step"><span class="big-number">04</span><div><h2>提交审核，发布作品</h2><p>在作品管理中核对信息并提交审核。审核通过后，即可在抖音发布。</p></div></article>
+    </div>
+    <div class="publish-bottom"><p class="publish-ready"><strong>发布前准备</strong><span>离线 ZIP ≤ 8 MB · 根目录 index.html · 300 × 300 图标</span></p><div class="publish-links"><a class="button secondary" href="https://bytedance.larkoffice.com/wiki/IoDqwLUjeiLyEYkX5z3cKBAyncc" target="_blank" rel="noopener">打开创作指南 ↗</a><a class="button" href="https://creator.douyin.com/creator-micro/hamlet_world/projects?tab=interaction" target="_blank" rel="noopener">进入作品管理 ↗</a></div></div>`);
   const overview=()=>`${heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。')}<div class="overview-grid">${[
     ['01','理解规则',[1,2,3,4,5,6]],
     ['02','做出游戏',[7,8,9,10,11]],
-    ['03','完善作品',[12,13,14,15]]
+    ['03','完善作品',[12,13,14,15,16]]
   ].map(([step,label,chapters])=>`<section class="card overview-card"><span class="big-number">${step}</span><h2>${label}</h2><div class="overview-chapters">${chapters.map(n=>`<a href="#${n}"><span>${String(n).padStart(2,'0')}</span>${titles[n-1]}<i aria-hidden="true">→</i></a>`).join('')}</div></section>`).join('')}</div>`;
   return {titles,content,prompts,overview,islandPuzzle};
 })();

@@ -1,0 +1,499 @@
+/* 桌面阅读与演示布局：手机及矮横屏继续使用原有样式。 */
+@media (min-width: 901px) and (min-height: 501px) {
+  :root {
+    --desktop-space: clamp(22px, 2.4vw, 36px);
+    --desktop-board: min(45dvh, 420px);
+    --board-size: var(--desktop-board);
+  }
+
+  body { font-size: 15px; line-height: 1.65; }
+  h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+  p, label, .status { overflow-wrap: anywhere; }
+  h1 { font-size: clamp(30px, 2.7vw, 42px); line-height: 1.25; letter-spacing: -.7px; }
+  h2 { font-size: 24px; line-height: 1.4; }
+  h3 { font-size: 18px; line-height: 1.5; }
+  .small { font-size: 13px; }
+
+  .sidebar { width: 228px; padding: 28px 16px 20px; }
+  .brand { gap: 12px; padding: 0 8px; }
+  .brand svg { flex: 0 0 36px; }
+  .brand strong { font-size: 20px; }
+  .side-label { margin: 24px 8px 12px; letter-spacing: .3px; }
+  .sidebar #toc { padding-right: 3px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .sidebar .toc-link { align-items: baseline; gap: 10px; padding: 8px 10px; margin-bottom: 3px; font-size: 12px; line-height: 1.55; border-radius: 7px; }
+  .toc-link .num { flex: 0 0 20px; font-size: 10px; line-height: inherit; font-variant-numeric: tabular-nums; }
+  .toc-link > span:last-child { min-width: 0; }
+  .toc-link.active { box-shadow: inset 3px 0 var(--accent); }
+  .side-bottom { padding: 14px 8px 0; }
+  .page { margin-left: 228px; }
+  .topbar { height: 48px; padding: 0 var(--desktop-space); font-size: 11px; letter-spacing: .7px; }
+
+  main {
+    max-width: 1370px;
+    padding: 26px var(--desktop-space) 22px;
+    gap: 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    scroll-padding: 24px;
+  }
+  main > * { flex-shrink: 0; }
+  main > .chapter-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .chapter-heading .eyebrow { font-size: 10px; line-height: 1.5; margin-bottom: 8px; letter-spacing: 1.8px; }
+  .chapter-heading .lede, .logic-page .lede { margin-top: 9px; font-size: 15px; line-height: 1.65; }
+  .chapter-heading .case-author { font-size: 12px; margin-top: 7px; }
+  #lesson:has(.puzzle-view) .chapter-heading .lede { display: block; }
+  .logic-page > .chapter-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+
+  .lesson-footer { height: 64px; padding: 12px var(--desktop-space); gap: 16px; background: var(--paper); }
+  .lesson-footer .button { min-height: 38px; padding: 8px 18px; font-size: 13px; }
+  .lesson-footer .text-button { font-size: 13px; padding: 8px 12px; }
+  .lesson-footer #complete { margin-left: auto; }
+
+  .experiment, .slide-columns, .editor-layout, .finish-slide, .case-study {
+    gap: clamp(24px, 3vw, 44px);
+    align-items: center;
+    min-height: min-content;
+  }
+  .experiment > *, .slide-columns > *, .editor-layout > *, .finish-slide > * { min-width: 0; }
+  .demo-notes, .case-notes, .prototype-notes { gap: 20px; }
+  .points { gap: 22px; }
+  .points h3, .case-notes .points h3 { font-size: 18px; margin-bottom: 5px; }
+  .points p, .case-notes .points p { font-size: 15px; line-height: 1.65; }
+  .callout { font-size: 14px; line-height: 1.65; padding-left: 14px; }
+  .card { padding: 22px; border-radius: 12px; }
+  .card h3 { font-size: 18px; margin-bottom: 7px; }
+  .card p { font-size: 14px; line-height: 1.65; }
+  .big-number { font-size: 25px; font-variant-numeric: tabular-nums; }
+  .grid-two, .grid-three { gap: 16px; }
+
+  .button {
+    min-height: 38px;
+    padding: 8px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.45;
+    text-decoration: none;
+    white-space: normal;
+    text-align: center;
+  }
+  .button.secondary:hover { background: var(--paper); border-color: var(--muted); }
+  .text-button { font-size: 13px; }
+  .actions { gap: 8px; margin: 12px 0 0; }
+  .segmented { width: fit-content; max-width: 100%; gap: 4px; padding: 4px; border-radius: 9px; background: var(--sand); }
+  .segmented button { flex: 0 0 auto; min-height: 36px; padding: 7px 18px; font-size: 13px; line-height: 1.5; white-space: nowrap; border-radius: 6px; }
+  .segmented button.selected { font-weight: 600; box-shadow: 0 1px 3px #302c2610; }
+  select { min-height: 34px; max-width: 100%; min-width: 0; padding: 6px 10px; font-size: 13px; border-radius: 6px; }
+  .status { font-size: 12px; line-height: 1.6; }
+  .pill { font-size: 11px; line-height: 1.5; padding: 5px 10px; }
+  .level-picker { justify-content: center; gap: 10px; margin-bottom: 12px; font-size: 12px; }
+  .level-picker select { width: auto; max-width: min(100%, 260px); }
+
+  .overview-grid { align-items: stretch; align-content: center; gap: 18px; min-height: min-content; }
+  .overview-card { min-height: 430px; padding: 28px 24px; display: flex; flex-direction: column; }
+  .overview-card > .big-number { font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; }
+  .overview-card h2 { font-size: 29px; margin-bottom: 22px; }
+  .overview-chapters { gap: 0; }
+  .overview-chapters a { min-height: 48px; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+  .overview-chapters a > span { flex: 0 0 22px; }
+  .overview-chapters a > i { flex: 0 0 12px; }
+
+  .genre-page { gap: 14px; min-height: min-content; }
+  .genre-grid { gap: 10px; }
+  .genre-card { grid-template-columns: 26px minmax(0,1fr); padding: 14px 12px; gap: 5px 10px; }
+  .genre-card svg { width: 26px; height: 26px; align-self: start; margin-top: 3px; }
+  .genre-card .genre-name { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 15px; line-height: 1.4; margin: 0; }
+  .genre-example { font-size: 10px; line-height: 1.5; white-space: normal; }
+  .genre-card p { font-size: 12px; line-height: 1.5; }
+  .genre-note { font-size: 11px; text-align: left; }
+
+  .logic-page { gap: 20px; min-height: min-content; --example-art: min(12dvh,110px); }
+  .logic-page-main { gap: 28px; min-height: min-content; }
+  .puzzle-gallery > h2 { font-size: 20px; margin-bottom: 14px; }
+  .puzzle-gallery-grid { gap: 10px; }
+  .puzzle-example { padding: 10px; }
+  .puzzle-example figcaption { font-size: 18px; line-height: 1.4; margin-top: 8px; }
+  .logic-page .islander-puzzle { width: 100%; padding: 22px; }
+  .logic-page .islander-puzzle > h2 { font-size: 21px; }
+  .logic-page .island-story { font-size: 14px; line-height: 1.8; margin: 12px 0; }
+  .logic-page .key-box { padding: 9px 12px; min-height: 42px; }
+  .logic-page .option-text, .logic-page .option-letter { font-size: 14px; }
+  .logic-page .key-footer { flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .logic-page .check-result { flex-basis: 100%; min-height: 42px; font-size: 12px; }
+  .logic-basics { padding-top: 16px; }
+  .logic-basics h3 { font-size: 14px; }
+  .logic-basics p { font-size: 13px; }
+
+  .reasons-slide { min-height: min-content; }
+  .reasons-slide > .grid-three { max-width: none; gap: 16px; }
+  .reasons-slide .card { grid-template-columns: 40px minmax(0,1fr); padding: 24px; gap: 0 16px; }
+  .reasons-slide .big-number { font-size: 24px; }
+  .reasons-slide h3 { font-size: 21px; }
+  .reasons-slide .card p { font-size: 15px; }
+
+  .puzzle-view {
+    --board-size: var(--desktop-board);
+    max-width: min(100%, 490px);
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px;
+  }
+  .puzzle-view .puzzle-board { width: min(100%,var(--board-size)); justify-self: center; }
+  .puzzle-mini-info { width: min(100%,var(--board-size)); justify-self: center; font-size: 10px; line-height: 1.5; }
+  .puzzle-view .cat-select { justify-content: center; gap: 5px; margin: 0; }
+  .puzzle-view .puzzle-tools { grid-column: 1; gap: 5px; flex-wrap: wrap; margin: 0; align-items: center; }
+  .puzzle-view .button { min-height: 30px; padding: 5px 9px; font-size: 11px; }
+  .puzzle-view .dpad { display: flex; grid-column: 2; gap: 3px; margin: 0; align-self: start; }
+  .dpad button { width: 27px; min-height: 30px; border-radius: 5px; }
+  .puzzle-view .status { font-size: 13px; min-height: 32px; line-height: 1.55; margin: 0; }
+  .prototype-experiment .puzzle-board { width: min(100%,var(--desktop-board)); margin: 0; }
+  .prototype-notes .card { padding: 22px; }
+  .mvp-card h2 { font-size: 28px; margin-bottom: 9px; }
+  .mvp-card h2 span { display: block; margin: 4px 0 0; font-size: 15px; font-weight: 500; }
+  .prototype-notes .card p { font-size: 14px; line-height: 1.65; }
+  .prototype-prompt-card h3 { font-size: 18px; margin-bottom: 10px; }
+  .prototype-prompt-card .actions { margin-top: 14px; }
+
+  .slide-lab { min-height: min-content; }
+  .slide-lab .experiment { height: auto; min-height: 100%; }
+  .slide-lab .small { font-size: 15px; line-height: 1.65; }
+  .slide-lab h3 { font-size: 20px; margin-bottom: 10px; }
+  .slide-lab .actions .button { font-size: 12px; min-height: 32px; padding: 6px 10px; }
+  .slide-lab details { margin-top: 12px; }
+  .classic-controls { gap: 8px; flex-wrap: wrap; }
+  .classic-controls .actions { margin: 8px 0; }
+  .classic-more { min-height: min-content; gap: 14px; }
+  .nikoli-link h3 { font-size: 19px; }
+  .nikoli-link > div { min-width: 0; }
+
+  .case-study { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+  .case-visual { gap: 10px; }
+  .case-visual img { max-height: 47dvh; border-radius: 12px; }
+  .case-visual figcaption, .case-source { font-size: 12px; line-height: 1.6; }
+  .agent-sections, .agent-intro, .flavor-pages { min-height: min-content; }
+  .agent-intro { gap: 18px; }
+  .agent-definition h2 { font-size: 25px; margin-bottom: 6px; }
+  .agent-definition p { font-size: 15px; line-height: 1.6; }
+  .agent-loop { gap: 12px; flex-wrap: wrap; }
+  .agent-loop span { padding: 7px 14px; font-size: 13px; }
+  .agent-tools { gap: 18px; }
+  .agent-tool { padding: 18px; gap: 9px; }
+  .agent-tool h3 { font-size: 24px; margin: 0; }
+  .agent-tool p { font-size: 13px; line-height: 1.6; }
+  .agent-tool a { font-size: 12px; }
+  .agent-screenshot img { height: min(21dvh,180px); }
+  .agent-workflow .agent-card { padding: 24px; min-height: 300px; gap: 20px; }
+  .agent-card p { min-height: 48px; }
+  .step-flow { gap: 6px; }
+  .step-flow span { font-size: 12px; padding: 6px 10px; }
+  .sliding-comparison { gap: 10px; }
+  .sliding-comparison h2 { font-size: 23px; margin-bottom: 10px; }
+  .sliding-art { height: min(36dvh,300px); }
+  .sliding-comparison figcaption { font-size: 12px; line-height: 1.5; }
+
+  .editor-top { gap: 12px; flex-wrap: wrap; font-size: 13px; }
+  .editor-top > label { display: flex; align-items: center; gap: 8px; }
+  .editor-board { max-width: var(--desktop-board); }
+  .editor-options h3 { display: block; font-size: 18px; }
+  .tools { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+  .tools button { min-height: 42px; padding: 7px; font-size: 12px; border-radius: 7px; gap: 6px; }
+  .tools svg { flex: 0 0 23px; width: 23px; height: 23px; }
+  .editor-options .actions { gap: 8px; margin: 16px 0 12px; }
+  .editor-options .status { font-size: 12px; line-height: 1.6; min-height: 40px; }
+  dialog { max-height: calc(100dvh - 64px); overflow: auto; padding: 24px; }
+  .dialog-heading { gap: 16px; margin-bottom: 16px; }
+  .dialog-heading h3 { min-width: 0; }
+  .dialog-heading .text-button { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; padding: 0; line-height: 1; }
+  dialog .actions { margin: 12px 0; }
+
+  .chart-card { padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .chart-card h3 { font-size: 18px; line-height: 1.5; margin: 0; }
+  .chart-card .segmented { margin: 0; }
+  .chart { height: min(38dvh,340px); flex-shrink: 0; }
+  #curve-note { min-height: 42px; margin: 0; font-size: 13px; line-height: 1.6; }
+  .chart-card .case-source { margin: 0; }
+  #state-panel > div:first-child { display: flex; flex-direction: column; align-items: stretch; }
+  #state-panel .control-row { gap: 12px; margin: 0 0 12px; font-size: 13px; }
+  #state-panel .control-row:first-child { display: grid; gap: 12px; }
+  #state-panel .control-row label { display: grid; grid-template-columns: 78px minmax(80px,1fr) 30px; gap: 10px; align-items: center; }
+  #state-panel input[type=range] { width: 100%; min-width: 0; margin: 0; }
+  #state-panel output { text-align: right; font: 13px var(--mono); color: var(--accent); }
+  #state-panel .metric { font-size: clamp(28px,3vw,40px); margin: 4px 0 12px; line-height: 1.35; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #state-panel > div > p { margin-bottom: 12px; }
+  #state-panel .small { font-size: 13px; line-height: 1.6; }
+  #state-panel #search-result { font-size: 12px; min-height: 40px; margin: 0; }
+
+  .sound-demo { gap: 12px; }
+  .sound-demo .puzzle-view { max-width: min(100%,490px); }
+  .sound-demo-controls { gap: 8px; }
+  .sound-events { gap: 6px; }
+  .sound-events span { font-size: 12px; padding: 5px 10px; }
+  .polish-game-link { min-height: 48px; padding: 11px 28px; font-size: 17px; min-width: 240px; }
+
+  .publish-steps { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+  .publish-step.card { padding: 22px; gap: 14px; }
+  .publish-install { grid-column: 1/-1; }
+  .publish-step .big-number { font-size: 22px; line-height: 1.4; flex: 0 0 30px; }
+  .publish-step-heading { gap: 10px; flex-wrap: wrap; margin-bottom: 8px; align-items: baseline; }
+  .publish-step h2 { font-size: 19px; line-height: 1.5; }
+  .publish-step.card p { font-size: 13px; line-height: 1.65; }
+  .publish-step blockquote { font-size: 15px; line-height: 1.6; margin: 8px 0; overflow-wrap: anywhere; }
+  .publish-step .publish-copy { min-height: 28px; padding: 4px 9px; font-size: 11px; }
+  .publish-install-command { height: 88px; margin-top: 12px; font-size: 12px; line-height: 1.6; padding: 12px; }
+  .publish-bottom { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); gap: 16px; flex-wrap: wrap; }
+  .publish-ready { font-size: 11px; gap: 5px; }
+  .publish-ready strong { font-size: 13px; }
+  .publish-links { gap: 8px; flex-wrap: wrap; }
+
+  .finish-slide { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .finish-slide .card { padding: 22px; }
+  .finish-slide .grid-two .big-number { font-size: 17px; margin-bottom: 10px; }
+  .finish-slide .grid-two h3 { font-size: 18px; line-height: 1.5; }
+  .finish-slide .grid-two .card p { font-size: 13px; line-height: 1.6; }
+  .finish-card h3 { font-size: 21px; margin-bottom: 14px; }
+  .finish-card .checklist { gap: 12px; margin: 16px 0; font-size: 14px; line-height: 1.6; }
+  .finish-card .checklist input { width: 16px; height: 16px; flex-shrink: 0; }
+  .finish-card .actions { gap: 8px; margin-top: 18px; }
+}
+
+@media (min-width: 901px) and (max-height: 760px) and (min-height: 501px) {
+  :root { --desktop-board: min(37dvh,280px); }
+  main { padding-top: 20px; padding-bottom: 16px; gap: 14px; }
+  main > .chapter-heading, .logic-page > .chapter-heading { padding-bottom: 12px; }
+  .chapter-heading h1 { font-size: 30px; }
+  .chapter-heading .lede, .logic-page .lede { font-size: 13px; margin-top: 6px; }
+  .chapter-heading .eyebrow { font-size: 9px; margin-bottom: 5px; }
+  .sidebar { padding-top: 20px; }
+  .sidebar .toc-link { padding-top: 6px; padding-bottom: 6px; font-size: 11px; }
+  .side-label { margin-top: 18px; margin-bottom: 10px; }
+  .points, .case-notes .points { gap: 16px; }
+  .points h3, .case-notes .points h3 { font-size: 16px; }
+  .points p, .case-notes .points p { font-size: 13px; }
+  .demo-notes, .case-notes, .prototype-notes { gap: 14px; }
+  .overview-card { min-height: 380px; padding: 22px 18px; }
+  .overview-card h2 { font-size: 26px; margin-bottom: 18px; }
+  .overview-chapters a { min-height: 43px; padding: 7px 0; }
+  .genre-page { gap: 10px; }
+  .genre-grid { gap: 8px; }
+  .genre-card { padding: 10px; gap: 3px 8px; grid-template-columns: 22px minmax(0,1fr); }
+  .genre-card svg { width: 22px; height: 22px; }
+  .genre-card .genre-name { font-size: 13px; gap: 2px; }
+  .genre-card p { font-size: 11px; line-height: 1.4; }
+  .genre-example { font-size: 9px; }
+  .logic-page { gap: 14px; --example-art: min(10dvh,80px); }
+  .logic-page .islander-puzzle { padding: 18px; }
+  .logic-page .island-story { font-size: 13px; margin: 8px 0; }
+  .logic-page .check-result { min-height: 34px; }
+  .puzzle-gallery > h2 { font-size: 18px; margin-bottom: 10px; }
+  .puzzle-example figcaption { font-size: 16px; }
+  .logic-basics { padding-top: 10px; }
+  .logic-basics p { font-size: 12px; }
+  .agent-intro { gap: 12px; }
+  .agent-definition h2 { font-size: 22px; }
+  .agent-definition p { font-size: 13px; }
+  .agent-loop span { font-size: 12px; padding: 5px 12px; }
+  .agent-tool { padding: 14px; gap: 7px; }
+  .agent-screenshot img { height: 16dvh; }
+  .prototype-notes .card { padding: 18px; }
+  .prototype-notes .card p { font-size: 13px; }
+  .chart-card { padding: 20px; gap: 10px; }
+  .chart { height: 31dvh; }
+  .chart-card h3 { font-size: 16px; }
+  .publish-step.card { padding: 18px; gap: 10px; }
+  .publish-step h2 { font-size: 17px; }
+  .publish-step blockquote { font-size: 14px; }
+  .publish-install-command { height: 78px; }
+  .finish-slide .card { padding: 18px; }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) and (min-height: 501px) {
+  :root { --desktop-space: 22px; --desktop-board: min(33dvh,260px); }
+  .sidebar { width: 210px; padding-left: 12px; padding-right: 12px; }
+  .page { margin-left: 210px; }
+  .experiment, .slide-columns, .editor-layout, .finish-slide, .case-study { gap: 24px; }
+  .overview-grid { gap: 12px; }
+  .overview-card { padding: 20px 15px; }
+  .overview-card h2 { font-size: 24px; }
+  .overview-chapters a { font-size: 13px; }
+  .genre-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .genre-card { padding: 10px; grid-template-columns: 20px minmax(0,1fr); gap: 3px 7px; }
+  .genre-card svg { width: 20px; height: 20px; }
+  .genre-card .genre-name { font-size: 13px; }
+  .genre-card p { font-size: 11px; line-height: 1.45; }
+  .genre-example { font-size: 9px; }
+  .puzzle-view .puzzle-tools { grid-column: 1; justify-content: flex-start; }
+  .puzzle-view .dpad { grid-column: 2; grid-row: 4; }
+  .puzzle-view .status { grid-row: 5; }
+  .logic-page-main { gap: 20px; }
+  .logic-page .islander-puzzle { padding: 16px; }
+  .logic-page .islander-puzzle > h2 { font-size: 18px; }
+  .logic-page .key-box { min-height: 38px; padding: 7px 10px; }
+  .logic-page .option-text { font-size: 12px; }
+  .puzzle-example { padding: 8px; }
+  .puzzle-example figcaption { font-size: 16px; }
+  .tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .publish-steps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .publish-install { grid-column: auto; }
+  .publish-install-command { height: 98px; }
+  .publish-step h2 { font-size: 16px; }
+  .publish-step .big-number { flex-basis: 24px; font-size: 18px; }
+  .publish-step.card p { font-size: 12px; }
+  .publish-install-subtitle { display: none; }
+  .chart-card { padding: 18px; }
+  .agent-intro { gap: 12px; }
+  .agent-screenshot img { height: min(16dvh,125px); }
+  .agent-tool { padding: 14px; }
+  .finish-slide .grid-two { gap: 12px; }
+  .finish-slide .grid-two h3 { font-size: 16px; }
+  .finish-slide .grid-two .card p { font-size: 12px; }
+}
+
+/* 字号按内容层级统一；在有限的桌面高度内优先保证正文可读。 */
+@media (min-width: 901px) and (min-height: 501px) {
+  :root {
+    --desktop-copy: 17px;
+    --desktop-caption: 14px;
+    --desktop-subtitle: 22px;
+    --desktop-section: 28px;
+    --desktop-control: 15px;
+  }
+  body { font-size: var(--desktop-copy); }
+  .chapter-heading h1 { font-size: clamp(34px,3.2vw,48px); }
+  .chapter-heading .lede, .logic-page .lede,
+  .points p, .case-notes .points p,
+  .agent-definition p, .slide-lab .small,
+  .finish-card .checklist { font-size: var(--desktop-copy); }
+  .points h3, .case-notes .points h3,
+  .card h3, .prototype-prompt-card h3,
+  .editor-options h3, .chart-card h3,
+  .finish-slide .grid-two h3 { font-size: var(--desktop-subtitle); }
+  .agent-definition h2, .agent-tool h3,
+  .sliding-comparison h2 { font-size: var(--desktop-section); }
+  .card p, .prototype-notes .card p,
+  .agent-tool p, .finish-slide .grid-two .card p,
+  .callout { font-size: calc(var(--desktop-copy) - 1px); }
+  .small, .case-source, .case-visual figcaption,
+  .agent-tool a, .editor-options .status,
+  #state-panel #search-result { font-size: var(--desktop-caption); }
+  .button, .text-button, select, .segmented button,
+  .lesson-footer .button, .lesson-footer .text-button,
+  .tools button, #curve-note, #state-panel .small,
+  #state-panel .control-row { font-size: var(--desktop-control); }
+  .lesson-footer .button { min-height: 40px; }
+  .tools button { min-height: 46px; }
+  .puzzle-view .button { font-size: 13px; min-height: 32px; }
+  .puzzle-mini-info { font-size: 12px; }
+  .level-picker { font-size: 14px; }
+  .sidebar .toc-link { font-size: 13px; }
+  .reasons-slide h3 { font-size: 25px; }
+  .reasons-slide .card p { font-size: 18px; }
+  .overview-card { min-height: 440px; }
+  .overview-card h2 { font-size: 30px; }
+  .overview-chapters a { font-size: 15px; }
+  .genre-card .genre-name { font-size: 17px; }
+  .genre-card p { font-size: 14px; }
+  .genre-example { font-size: 12px; }
+  .logic-page { --example-art: min(14dvh,126px); }
+  .puzzle-gallery > h2, .logic-page .islander-puzzle > h2 { font-size: 24px; }
+  .puzzle-example figcaption { font-size: 22px; }
+  .logic-page .island-story, .logic-page .option-text { font-size: 16px; }
+  .logic-page .check-result { font-size: 14px; }
+  .logic-basics h3 { font-size: 16px; }
+  .logic-basics p { font-size: 15px; }
+  .mvp-card h2 { font-size: 34px; }
+  .mvp-card h2 span { font-size: 18px; }
+  .agent-loop span { font-size: 15px; }
+  .sliding-art { height: min(42dvh,370px); }
+  .sliding-comparison figcaption { font-size: 14px; }
+  .case-visual img { max-height: 52dvh; }
+  #state-panel .control-row label { grid-template-columns: 88px minmax(80px,1fr) 30px; }
+  #state-panel output { font-size: 15px; }
+  #state-panel .metric { font-size: clamp(34px,3.6vw,48px); }
+  .sound-events span { font-size: 14px; }
+  .publish-step h2 { font-size: 22px; }
+  .publish-step.card p { font-size: 15px; }
+  .publish-step blockquote { font-size: 18px; }
+  .publish-step .publish-copy { font-size: 13px; }
+  .publish-install-command { font-size: 14px; height: 96px; }
+  .publish-ready { font-size: 13px; }
+  .publish-ready strong { font-size: 15px; }
+  .finish-slide .grid-two .big-number { font-size: 20px; }
+  .finish-card h3 { font-size: 25px; }
+  .finish-card .checklist { gap: 16px; }
+}
+
+@media (min-width: 901px) and (max-height: 780px) and (min-height: 501px) {
+  :root {
+    --desktop-copy: 15px;
+    --desktop-caption: 13px;
+    --desktop-subtitle: 20px;
+    --desktop-section: 24px;
+    --desktop-control: 14px;
+  }
+  .chapter-heading h1 { font-size: 34px; }
+  .sidebar .toc-link { font-size: 12px; padding-top: 5px; padding-bottom: 5px; }
+  .genre-card .genre-name { font-size: 15px; }
+  .genre-card p { font-size: 12px; }
+  .genre-example { font-size: 10px; }
+  .logic-page { --example-art: min(10dvh,80px); }
+  .logic-page .island-story { font-size: 14px; }
+  .puzzle-example figcaption { font-size: 18px; }
+  .puzzle-gallery > h2, .logic-page .islander-puzzle > h2 { font-size: 21px; }
+  .overview-card { min-height: 380px; }
+  .overview-card h2 { font-size: 26px; }
+  .overview-chapters a { font-size: 14px; }
+  .agent-tool p { font-size: 13px; }
+  .agent-loop span { font-size: 13px; }
+  .agent-definition p { font-size: 14px; }
+  .sliding-art { height: min(34dvh,280px); }
+  .publish-step h2 { font-size: 20px; }
+  .publish-step.card p { font-size: 14px; }
+  .publish-step blockquote { font-size: 16px; }
+  .publish-install-command { font-size: 12px; height: 82px; }
+  .finish-card .checklist { gap: 12px; }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) and (min-height: 501px) {
+  .genre-card .genre-name { font-size: 14px; }
+  .genre-card p { font-size: 12px; }
+  .genre-example { font-size: 10px; }
+  .overview-chapters a { font-size: 13px; }
+  .overview-card h2 { font-size: 25px; }
+  .puzzle-view .button { font-size: 12px; padding: 5px 7px; }
+  .puzzle-mini-info { font-size: 11px; }
+  .logic-page .option-text { font-size: 14px; }
+  .publish-step h2 { font-size: 18px; }
+  .publish-step.card p { font-size: 13px; }
+  .publish-step blockquote { font-size: 15px; }
+  .publish-install-command { height: 98px; }
+  .finish-slide .grid-two h3 { font-size: 18px; }
+  .finish-slide .grid-two .card p { font-size: 14px; }
+}
+
+/* 带标签、选关和多猫控件的页面，为操作区预留实际高度。 */
+@media (min-width: 901px) and (min-height: 501px) {
+  #classic-content .puzzle-view, #cat-game {
+    --board-size: min(var(--desktop-board), calc(100dvh - 540px));
+  }
+  #classic-content .classic-game { --board-size: min(var(--desktop-board), calc(100dvh - 480px)); }
+  #gate-game, #mirror-game {
+    --board-size: min(var(--desktop-board), calc(100dvh - 560px));
+  }
+  #curve-chart { height: min(38dvh,340px,calc(100dvh - 550px)); }
+  .sidebar .toc-link { padding-top: 6px; padding-bottom: 6px; }
+}
+@media (min-width: 901px) and (max-height: 780px) and (min-height: 501px) {
+  #classic-content .puzzle-view, #cat-game {
+    --board-size: min(var(--desktop-board), calc(100dvh - 480px));
+  }
+  #classic-content .classic-game { --board-size: min(var(--desktop-board), calc(100dvh - 480px)); }
+  #gate-game, #mirror-game {
+    --board-size: min(var(--desktop-board), calc(100dvh - 520px));
+  }
+  .sidebar .toc-link { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) and (min-height: 501px) {
+  #gate-game, #mirror-game {
+    --board-size: min(var(--desktop-board), max(140px,calc(100dvh - 552px)));
+  }
+}

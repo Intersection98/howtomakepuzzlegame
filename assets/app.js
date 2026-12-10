@@ -24,6 +24,11 @@
     if(Number.isInteger(saved.last)&&saved.last>=14)saved.last+=1;
     saved.chapterLayout=4;
   }
+  if(saved.chapterLayout<5){
+    if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=15?n+1:n);
+    if(Number.isInteger(saved.last)&&saved.last>=15)saved.last+=1;
+    saved.chapterLayout=5;
+  }
   saved.done = Array.isArray(saved.done) ? [...new Set(saved.done.filter(n=>Number.isInteger(n)&&n>=0&&n<=lastChapter))] : [];
   saved.checks ||= {}; saved.games ||= {};
   if(saved.version!==2){saved.games={};if(saved.editor?.n===4&&saved.editor.walkable?.length===16&&saved.editor.starts?.[0]===0&&saved.editor.homes?.[0]===12)delete saved.editor;saved.version=2;}
@@ -79,7 +84,9 @@
     views.push(view);return view;
   }
   function drawChart(id, option) {
-    const chart=echarts.init($('#'+id));chart.setOption(option);charts.push(chart);return chart;
+    const desktop=matchMedia('(min-width: 901px) and (min-height: 501px)').matches;
+    const chart=echarts.init($('#'+id),null,desktop?{renderer:'svg'}:undefined);
+    chart.setOption(option);charts.push(chart);return chart;
   }
   const theme=()=>{const css=getComputedStyle(document.documentElement);return Object.fromEntries(['accent','ink','muted','line','accent-soft','navy','font'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));};
   function show(focus = false) {
@@ -87,11 +94,12 @@
     const n=Number(location.hash.slice(1));chapter=n>=0&&n<=lastChapter&&Number.isInteger(n)?n:0;
     saved.last=chapter;persist();document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);
     $('#lesson').innerHTML=chapter===0?Lessons.overview():Lessons.content[chapter-1]();
+    $('#lesson').scrollTop=0;
     document.title=`${chapter}. ${chapter===0?'教程总览':Lessons.titles[chapter-1]} · 从 0 开始做逻辑解谜游戏`;
     $('#previous').disabled=chapter===0;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':chapter===0?'开始第 1 章 →':'下一页 →';
     progress();
     $$('[data-copy-prompt]').forEach(b=>b.onclick=()=>copy(Lessons.prompts[b.dataset.copyPrompt]));
-    ({2:initKeys,4:initClassics,7:initAgent,8:initNumber,9:initCats,10:initPush,11:initMechanisms,12:initEditor,13:initDifficulty,14:initPolish,15:initFinish}[chapter])?.();
+    ({2:initKeys,4:initClassics,7:initAgent,8:initNumber,9:initCats,10:initPush,11:initMechanisms,12:initEditor,13:initDifficulty,14:initPolish,16:initFinish}[chapter])?.();
     if(focus){window.scrollTo({top:0,behavior:'instant'});$('#lesson').focus({preventScroll:true});}
   }
   function initKeys() {
@@ -281,20 +289,34 @@
   function initDifficulty() {
     const t=theme();
     const base={textStyle:{fontFamily:t.font,color:t.ink},grid:{left:45,right:20,top:25,bottom:35},tooltip:{trigger:'axis'},xAxis:{type:'category',axisLine:{lineStyle:{color:t.line}},axisTick:{show:false},axisLabel:{color:t.muted}},yAxis:{type:'value',axisLabel:{color:t.muted},splitLine:{lineStyle:{color:t.line}}}};
+    if(matchMedia('(min-width: 901px) and (min-height: 501px)').matches){
+      base.grid={left:12,right:18,top:42,bottom:12,containLabel:true};
+      base.tooltip.confine=true;
+      base.xAxis.axisLabel={color:t.muted,fontSize:13,margin:12,hideOverlap:true};
+      base.yAxis.axisLabel={color:t.muted,fontSize:13,margin:10};
+      base.yAxis.nameGap=18;
+      base.yAxis.nameTextStyle={color:t.muted,fontSize:13,align:'left'};
+    }
     const curve=drawChart('curve-chart',base);
     const curves={gentle:{data:[1,1.3,1.8,2.3,2.1,3.1,3.5,4.1,3.5,5.1,5.8,6.8],note:'教学 → 渐进 → 组合 → 巅峰。评分为设计示意。'},spike:{data:[1,1.5,6.8,7.4,7.8,8,8.1,8.3,8.4,8.5,8.6,8.8],note:'第 3 关过早陡升，应拆开难点，先教会规则。'},flat:{data:[1,1.2,1.2,1.3,1.2,1.3,1.2,1.3,1.3,1.2,1.3,1.3],note:'重复过多，增加新的顺序或机制关系。'}};
     const change=k=>{curve.setOption({xAxis:{data:Array.from({length:12},(_,i)=>i+1)},yAxis:{min:0,max:10,name:'相对设计难度'},series:[{type:'line',data:curves[k].data,smooth:false,symbolSize:7,lineStyle:{width:3,color:t.accent},itemStyle:{color:t.accent},areaStyle:{color:t['accent-soft'],opacity:.5}}]});$('#curve-note').textContent=curves[k].note;$$('[data-curve]').forEach(b=>{b.classList.toggle('selected',b.dataset.curve===k);b.setAttribute('aria-pressed',b.dataset.curve===k);});};
     $$('[data-curve]').forEach(b=>b.onclick=()=>change(b.dataset.curve));change('gentle');
-    const state=drawChart('state-chart',base);
+    let state=null;
     const choose=(n,k)=>{let value=1n;for(let i=1;i<=k;i++)value=value*BigInt(n-i+1)/BigInt(i);return value;};
     const count=(n,k)=>choose(n,k)*BigInt(n-k);
     const update=()=>{
       const n=+$('#state-n').value,k=+$('#state-k').value;
       $('#state-n-out').textContent=n;$('#state-k-out').textContent=k;$('#state-bound').textContent=count(n,k).toLocaleString('en-US');
-      state.setOption({xAxis:{data:[1,2,3,4,5,6].map(i=>`${i} 个`)},yAxis:{name:'位置组合上界',axisLabel:{formatter:v=>v>=10000?(v/10000).toFixed(1)+'万':v,color:t.muted}},series:[{type:'bar',data:[1,2,3,4,5,6].map(i=>({value:Number(count(n,i)),itemStyle:{color:i===k?t.accent:t['accent-soft']}})),barMaxWidth:34}]});
+      state?.setOption({xAxis:{data:[1,2,3,4,5,6].map(i=>`${i} 个`)},yAxis:{name:'位置组合上界',axisLabel:{formatter:v=>v>=10000?(v/10000).toFixed(1)+'万':v,color:t.muted}},series:[{type:'bar',data:[1,2,3,4,5,6].map(i=>({value:Number(count(n,i)),itemStyle:{color:i===k?t.accent:t['accent-soft']}})),barMaxWidth:34}]});
     };
     $('#state-n').oninput=update;$('#state-k').oninput=update;update();
-    $$('[data-difficulty]').forEach(b=>b.onclick=()=>{const curveMode=b.dataset.difficulty==='curve';$('#curve-panel').hidden=!curveMode;$('#state-panel').hidden=curveMode;$$('[data-difficulty]').forEach(x=>x.classList.toggle('selected',x===b));curve.resize();state.resize();});
+    $$('[data-difficulty]').forEach(b=>b.onclick=()=>{
+      const curveMode=b.dataset.difficulty==='curve';
+      $('#curve-panel').hidden=!curveMode;$('#state-panel').hidden=curveMode;
+      $$('[data-difficulty]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b));});
+      if(curveMode)curve.resize();
+      else{if(!state){state=drawChart('state-chart',base);update();}state.resize();}
+    });
     let disposed=false;cleanups.push(()=>{disposed=true;});
     $('#run-search').onclick=async()=>{
       const button=$('#run-search'),name=$('#search-level').value;button.disabled=true;$('#search-result').textContent='正在搜索……';
