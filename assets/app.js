@@ -1,0 +1,316 @@
+(() => {
+  'use strict';
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const storeKey = 'logic-tutorial-v1';
+  const lastChapter = Lessons.titles.length;
+  const pageCount = lastChapter + 1;
+  const artStyle=document.createElement('style');artStyle.textContent=ProjectAssets.style;document.head.append(artStyle);
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { saved = {}; }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+  if(!Number.isInteger(saved.chapterLayout)||saved.chapterLayout<2){
+    if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=4?n+2:n);
+    if(Number.isInteger(saved.last)&&saved.last>=4)saved.last+=2;
+    saved.chapterLayout=2;
+  }
+  if(saved.chapterLayout<3){
+    if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=1?n+1:n);
+    if(Number.isInteger(saved.last)&&saved.last>=1)saved.last+=1;
+    saved.chapterLayout=3;
+  }
+  saved.done = Array.isArray(saved.done) ? [...new Set(saved.done.filter(n=>Number.isInteger(n)&&n>=0&&n<=lastChapter))] : [];
+  saved.checks ||= {}; saved.games ||= {};
+  if(saved.version!==2){saved.games={};if(saved.editor?.n===4&&saved.editor.walkable?.length===16&&saved.editor.starts?.[0]===0&&saved.editor.homes?.[0]===12)delete saved.editor;saved.version=2;}
+  let chapter = 0, views = [], charts = [], cleanups = [], toastTimer;
+  const persist = () => { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch {} };
+  function toast(text) {
+    $('#toast').textContent = text; $('#toast').classList.add('visible');
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('#toast').classList.remove('visible'),2200);
+  }
+  function download(text, name, type = 'text/plain;charset=utf-8') {
+    const url = URL.createObjectURL(new Blob([text], {type}));
+    const a = document.createElement('a'); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const textarea=document.createElement('textarea');textarea.value=text;textarea.style.position='fixed';textarea.style.left='-10000px';document.body.append(textarea);textarea.select();
+      const ok=document.execCommand('copy');textarea.remove();if(!ok){toast('未能复制，请在任务卡中选中文本复制。');return;}
+    }
+    toast('已复制');
+  }
+  function progress() {
+    $('#progress-text').textContent=`${saved.done.length} / ${pageCount} 页已完成`;
+    $('#progress-bar').style.width=`${saved.done.length/pageCount*100}%`;
+    $$('.toc-link').forEach(a=>{a.classList.toggle('active',+a.dataset.chapter===chapter);a.classList.toggle('done',saved.done.includes(+a.dataset.chapter));if(+a.dataset.chapter===chapter)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    $('#complete').textContent=saved.done.includes(chapter)?'✓ 已学会':'标记完成';
+    $('#complete').setAttribute('aria-pressed',saved.done.includes(chapter));
+  }
+  $('#toc').innerHTML=['教程总览',...Lessons.titles].map((title,i)=>`<a href="#${i}" data-chapter="${i}" class="toc-link"><span class="num">${String(i).padStart(2,'0')}</span><span>${title}</span></a>`).join('');
+  $('.side-label').textContent=`${pageCount} 页 · 边看边玩`;
+  $('#menu').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('#menu').setAttribute('aria-expanded',open);};
+  const closeMenu=()=>{document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);};
+  $('#close-menu').onclick=()=>{closeMenu();$('#menu').focus();};
+  $$('.toc-link').forEach(a=>a.addEventListener('click',closeMenu));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);}});
+  $('#previous').onclick=()=>{location.hash=chapter-1;};
+  $('#next').onclick=()=>{location.hash=chapter===lastChapter?12:chapter+1;};
+  $('#complete').onclick=()=>{
+    saved.done=saved.done.includes(chapter)?saved.done.filter(n=>n!==chapter):[...saved.done,chapter];
+    persist();progress();toast(saved.done.includes(chapter)?'已记录本章完成':'已取消本章完成标记');
+  };
+  function addView(id, level, options = {}, saveId) {
+    let state = null;
+    if (saveId) {
+      const item = saved.games[saveId];
+      if (item && item.level === JSON.stringify(level)) state = item.state;
+    }
+    const view=new Puzzles.View($('#'+id),level,{...options,state,onChange:s=>{
+      options.onChange?.(s);
+      if(saveId){saved.games[saveId]={level:JSON.stringify(level),state:s};persist();}
+    }});
+    views.push(view);return view;
+  }
+  function drawChart(id, option) {
+    const chart=echarts.init($('#'+id));chart.setOption(option);charts.push(chart);return chart;
+  }
+  const theme=()=>{const css=getComputedStyle(document.documentElement);return Object.fromEntries(['accent','ink','muted','line','accent-soft','navy','font'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));};
+  function show(focus = false) {
+    views.forEach(v=>v.dispose());views=[];charts.forEach(c=>c.dispose());charts=[];cleanups.forEach(f=>f());cleanups=[];Classics.dispose();
+    const n=Number(location.hash.slice(1));chapter=n>=0&&n<=lastChapter&&Number.isInteger(n)?n:0;
+    saved.last=chapter;persist();document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);
+    $('#lesson').innerHTML=chapter===0?Lessons.overview():Lessons.content[chapter-1]();
+    document.title=`${chapter}. ${chapter===0?'教程总览':Lessons.titles[chapter-1]} · 从 0 开始做逻辑解谜游戏`;
+    $('#previous').disabled=chapter===0;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':chapter===0?'开始第 1 章 →':'下一页 →';
+    progress();
+    $$('[data-copy-prompt]').forEach(b=>b.onclick=()=>copy(Lessons.prompts[b.dataset.copyPrompt]));
+    const previousChapter=chapter>0?chapter-1:0;
+    const originalChapter=previousChapter>=6?previousChapter-2:previousChapter>=4?null:previousChapter;
+    if(originalChapter)({1:initKeys,3:initClassics,4:initAgent,5:initNumber,6:initCats,7:initPush,8:initMechanisms,9:initEditor,10:initDifficulty,11:initFinish}[originalChapter])?.();
+    if(focus){window.scrollTo({top:0,behavior:'instant'});$('#lesson').focus({preventScroll:true});}
+  }
+  function initKeys() {
+    const puzzle=Lessons.islandPuzzle;
+    const choose=id=>{
+      const option=puzzle.options.find(o=>o.id===id),statements=puzzle.evaluate(option.truth);
+      const mismatch=statements.findIndex((value,i)=>value!==option.truth[i]),valid=mismatch<0;
+      $('#key-result').textContent=valid?'正确！只有 B 说真话，A、C 都说假话。':`假设${option.label}说真话，但${['A','B','C'][mismatch]}的话应为${statements[mismatch]?'真':'假'}，矛盾。`;
+      $$('[data-island-option]').forEach(b=>{b.classList.toggle('chosen',b.dataset.islandOption===id);b.setAttribute('aria-pressed',b.dataset.islandOption===id);});
+    };
+    $$('[data-island-option]').forEach(b=>b.onclick=()=>choose(b.dataset.islandOption));
+    $('#key-hint').onclick=()=>{$('#key-result').textContent='先假设 B 说假话，看看 A、C 的话能否同时成立。';};
+    $('#key-reset').onclick=()=>{
+      $$('[data-island-option]').forEach(b=>{b.classList.remove('chosen');b.setAttribute('aria-pressed','false');});
+      $('#key-result').textContent='选择答案，检查三人的话是否自洽。';
+    };
+  }
+  function initClassics() {
+    const select=k=>{Classics.mount($('#classic-content'),k);$$('[data-classic]').forEach(b=>{b.classList.toggle('selected',b.dataset.classic===k);b.setAttribute('aria-pressed',b.dataset.classic===k);});};
+    $$('[data-classic]').forEach(b=>b.onclick=()=>select(b.dataset.classic));select('soko');
+  }
+  function initAgent() {
+    $$('[data-agent-panel]').forEach(button=>button.onclick=()=>{
+      const intro=button.dataset.agentPanel==='intro';
+      $('#agent-intro').hidden=!intro;$('#agent-workflow').hidden=intro;
+      $$('[data-agent-panel]').forEach(tab=>{
+        const selected=tab===button;tab.classList.toggle('selected',selected);tab.setAttribute('aria-pressed',selected);
+      });
+    });
+    let step=0;const steps=[
+      ['明确需求','做一个必须铺满的数连原型。'],
+      ['规划','定义状态、动作、约束和胜利条件。'],
+      ['实现','写规则与界面，运行预览。'],
+      ['验证','检查碰撞、回缩、撤销，再走通正确解。'],
+      ['交付','留下可玩的 HTML 与验证结果。']
+    ];
+    const update=()=>{$('#agent-title').textContent=steps[step][0];$('#agent-log').textContent=steps[step][1];$$('#agent-steps span').forEach((s,i)=>s.classList.toggle('active',i===step));$('#agent-next').disabled=step===4;$('#agent-next').textContent=step===4?'流程已看完':'看下一步 →';};
+    $('#agent-next').onclick=()=>{step=Math.min(4,step+1);update();};$('#agent-reset').onclick=()=>{step=0;update();};update();
+  }
+  function initNumber() {
+    const level=Puzzles.clone(Puzzles.levels.number);
+    addView('number-game',level,{cat:false},'number');
+  }
+  function levelPicker(id,host,options={}){
+    let live;
+    const select=()=>{live?.dispose();const n=$('#'+id).value;live=addView(host,ProjectAssets.levels[n],options,host+':'+n);};
+    $('#'+id).onchange=select;select();
+  }
+  function initCats() {
+    let view=null;
+    const select=mode=>{
+      const cats=mode==='cats';
+      for(const [name,id] of Object.entries({sliding:'sliding-flavor',rush:'rush-flavor',cats:'cat-flavor'}))$('#'+id).hidden=name!==mode;
+      const headings={
+        sliding:['从 Klotski 到华容道','规则不变，为滑块加上人物与故事。'],
+        rush:['Rush Hour：把滑块变成堵车','车辆的朝向，也成了解谜规则。'],
+        cats:['让连线变成伸长猫','规则不变，用角色让玩法更有记忆点。']
+      };
+      $('.chapter-heading h1').textContent=headings[mode][0];
+      $('.chapter-heading .lede').textContent=headings[mode][1];
+      $$('[data-flavor]').forEach(tab=>{
+        const selected=tab.dataset.flavor===mode;
+        tab.classList.toggle('selected',selected);tab.setAttribute('aria-pressed',selected);
+      });
+      if(cats&&!view)view=addView('cat-game',Puzzles.levels.cat,{},'cat-game:05');
+    };
+    $$('[data-flavor]').forEach(tab=>tab.onclick=()=>select(tab.dataset.flavor));
+    const compare=$('#compare-cat');
+    compare.onclick=()=>{
+      view.cat=!view.cat;view.render();
+      compare.textContent=view.cat?'对比数字原型':'返回猫猫版本';
+      compare.setAttribute('aria-pressed',!view.cat);
+    };
+    select(new URLSearchParams(location.search).get('flavor')==='rush'?'rush':'sliding');
+  }
+  function initPush() { levelPicker('push-level','push-game'); }
+  function initMechanisms() {
+    levelPicker('gate-level','gate-game');
+    addView('mirror-game',Puzzles.levels.mirror,{},'mirror');
+    $$('[data-mechanism]').forEach(b=>b.onclick=()=>{const gate=b.dataset.mechanism==='gate';$('#gate-panel').hidden=!gate;$('#mirror-panel').hidden=gate;$$('[data-mechanism]').forEach(x=>x.classList.toggle('selected',x===b));});
+  }
+  function initEditor() {
+    let level=Puzzles.clone(saved.editor||Puzzles.levels.editor);
+    if(![4,5].includes(level.n)||!Array.isArray(level.walkable))level=Puzzles.clone(Puzzles.levels.editor);
+    let tool='floor',playing=false,playView=null,editorArt=null,revision=0,solving=false,solution=null,stepIndex=0,disposed=false;
+    level.full=true;
+    const status=$('#editor-status');
+    const icons=ProjectAssets.toolIcons();
+    $$('[data-tool]').forEach(b=>{if(icons[b.dataset.tool])b.insertAdjacentHTML('afterbegin',icons[b.dataset.tool]);});
+    const write=()=>{saved.editor=Puzzles.clone(level);persist();$('#editor-json').value=JSON.stringify(level,null,2);};
+    const validate=()=>{
+      if((level.gates||[]).some(g=>g.plate===null||g.door===null))return '压板和门要配成一组，请把另一半也放好，或擦除两者。';
+      return Puzzles.validate(level);
+    };
+    function stopPlay() {
+      playView?.dispose();playView=null;playing=false;$('#editor-board').hidden=false;$('#editor-play').hidden=true;
+      $('#editor-test').textContent='试玩';$('#editor-mode').textContent='编辑模式';$('#editor-tools').inert=false;
+    }
+    function startPlay() {
+      const invalid=validate();if(invalid){status.textContent=invalid;return false;}
+      playView?.dispose();playing=true;$('#editor-board').hidden=true;$('#editor-play').hidden=false;$('#editor-tools').inert=true;
+      playView=new Puzzles.View($('#editor-play'),level);$('#editor-test').textContent='编辑';$('#editor-mode').textContent='试玩模式';
+      return true;
+    }
+    function paint(c) {
+      if(playing)return;
+      if(tool==='floor'){if(!level.walkable.includes(c))level.walkable.push(c);}
+      else {
+        level.starts=level.starts.filter(x=>x!==c);level.homes=level.homes.filter(x=>x!==c);level.crates=level.crates.filter(x=>x!==c);
+        for(const g of level.gates||[]){if(g.plate===c)g.plate=null;if(g.door===c)g.door=null;}
+        level.gates=(level.gates||[]).filter(g=>g.plate!==null||g.door!==null);
+        if(tool==='wall')level.walkable=level.walkable.filter(x=>x!==c);
+        else if(tool!=='erase'){
+          if(!level.walkable.includes(c))level.walkable.push(c);
+          if(tool==='start')level.starts=[c];
+          if(tool==='home')level.homes=[c];
+          if(tool==='crate')level.crates.push(c);
+          if(tool==='plate'||tool==='door'){level.gates[0]||=( {plate:null,door:null} );level.gates[0][tool]=c;}
+        }
+      }
+      level.walkable.sort((a,b)=>a-b);revision++;solution=null;$('#editor-solution')?.remove();draw();write();status.textContent=validate()||'地图已更新。试玩或搜索验证这一关。';
+    }
+    function draw() {
+      const board=$('#editor-board');board.className='editor-board';
+      editorArt?.destroy();
+      const preview={...Puzzles.clone(level),homes:level.starts.map((c,i)=>level.homes[i]??c),gates:(level.gates||[]).filter(g=>g.plate!==null&&g.door!==null)};
+      editorArt=ProjectAssets.stage(board,preview);editorArt.render(Puzzles.initial(preview));
+      level.starts.forEach((_,i)=>{if(level.homes[i]===undefined)board.querySelector(`.nest[data-cat="${i}"]`).style.display='none';});
+      const overlay=document.createElement('div');overlay.className='editor-hit-grid';overlay.style.gridTemplateColumns=`repeat(${level.n},1fr)`;
+      overlay.innerHTML=Array.from({length:level.n*level.n},(_,c)=>{
+        const wall=!level.walkable.includes(c),g=level.gates?.[0];
+        const label=wall?'墙':level.starts.includes(c)?'猫头':level.homes.includes(c)?'猫窝':level.crates.includes(c)?'箱子':g?.plate===c?'压板':g?.door===c?'门':'地板';
+        const symbol={'墙':'','猫头':'●','猫窝':'⌂','箱子':'▧','压板':'P','门':'▥','地板':''}[label];
+        return `<button class="editor-cell" data-editor-cell="${c}" aria-label="第 ${Math.floor(c/level.n)+1} 行第 ${c%level.n+1} 列，${label}">${c}</button>`;
+      }).join('');
+      board.append(overlay);
+      for(const g of level.gates||[]){
+        if(g.plate!==null&&g.door!==null)continue;
+        for(const field of ['plate','door']){
+          const c=g[field];if(c===null)continue;
+          const ghost=document.createElement('div');ghost.className='editor-draft-marker';ghost.innerHTML=icons[field];
+          ghost.style.width=`${100/level.n}%`;ghost.style.left=`${c%level.n/level.n*100}%`;ghost.style.top=`${Math.floor(c/level.n)/level.n*100}%`;board.append(ghost);
+        }
+      }
+      $('#editor-size').value=level.n;
+    }
+    $('#editor-board').onclick=e=>{const b=e.target.closest('[data-editor-cell]');if(b)paint(+b.dataset.editorCell);};
+    $$('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;$$('[data-tool]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b);});});
+    $('#editor-size').onchange=()=>{
+      stopPlay();const n=+$('#editor-size').value;
+      level={n,walkable:Array.from({length:n*n},(_,i)=>i),starts:[0],homes:[n*(n-1)],crates:[],gates:[],full:true,push:true};
+      revision++;solution=null;$('#editor-solution')?.remove();draw();write();status.textContent='已换成新的空棋盘。';
+    };
+    $('#editor-test').onclick=()=>{if(playing){stopPlay();status.textContent='已回到地图，试玩没有改变编辑数据。';}else if(startPlay())status.textContent='正在试玩。回到编辑可继续修改地图。';};
+    $('#editor-reset').onclick=()=>{stopPlay();level=Puzzles.clone(Puzzles.levels.editor);revision++;solution=null;$('#editor-solution')?.remove();draw();write();status.textContent='原版 02 · 去上面逛逛';};
+    $('#editor-validate').onclick=async()=>{
+      const invalid=validate();if(invalid){status.textContent=invalid;return;}
+      if(solving)return;solving=true;const button=$('#editor-validate'),at=revision;button.disabled=true;status.textContent='从初始状态搜索中……最多访问 25,000 个状态。';
+      const result=await Puzzles.solve(Puzzles.clone(level));if(disposed)return;
+      solving=false;button.disabled=false;if(at!==revision){status.textContent='地图在搜索期间改变了，请重新验证。';return;}
+      $('#editor-solution')?.remove();
+      if(result.kind==='solved'){
+        solution=result.moves;stepIndex=0;status.textContent=`有解！找到 ${solution.length} 步解法，实际访问 ${result.visited} 个状态。`;
+        const b=document.createElement('button');b.id='editor-solution';b.className='button secondary';b.textContent='解法一步';button.parentNode.append(b);
+        b.onclick=()=>{if(!playing){if(!startPlay())return;stepIndex=0;}if(stepIndex>=solution.length){status.textContent='解法已经完成。';return;}const action=solution[stepIndex++];playView.active=action.k;if(!playView.step(action.dest)){status.textContent='试玩状态发生了变化，请回到编辑后重新搜索。';solution=null;b.remove();return;}status.textContent=`解法第 ${stepIndex} / ${solution.length} 步。${stepIndex===solution.length?'已到达胜利状态。':''}`;};
+      }else if(result.kind==='unknown')status.textContent=`已访问 ${result.visited} 个状态，达到搜索上限。目前不能判断有无解，请缩小棋盘或简化布局。`;
+      else status.textContent=result.message||`无解：已穷尽 ${result.visited} 个可达状态。尝试移动终点或减少障碍。`;
+    };
+    function apply(raw) {
+      try {
+        const data=typeof raw==='string'?JSON.parse(raw):raw;
+        if(!data||typeof data!=='object')throw new Error('请输入关卡对象。');
+        const normalized={n:data.n,walkable:data.walkable,starts:data.starts,homes:data.homes,crates:data.crates,gates:data.gates||[],full:true,push:data.push!==false};
+        const invalid=Puzzles.validate(normalized);if(invalid)throw new Error(invalid);
+        stopPlay();level=Puzzles.clone(normalized);revision++;solution=null;$('#editor-solution')?.remove();draw();write();$('#editor-dialog').close();status.textContent='导入成功，请验证有无解。';
+      }catch(e){status.textContent='导入失败：'+e.message;}
+    }
+    $('#editor-export-html').onclick=()=>{const invalid=validate();if(invalid){status.textContent=invalid;return;}download(Puzzles.exportHTML(level),'我的解谜关卡.html','text/html;charset=utf-8');status.textContent='已导出当前地图。它从初始状态开始；有解和好玩仍请试玩确认。';};
+    $('#editor-export-json').onclick=()=>{const invalid=validate();if(invalid){status.textContent=invalid;return;}download(JSON.stringify(level,null,2),'我的解谜关卡.json','application/json');};
+    $('#editor-copy').onclick=()=>copy($('#editor-json').value);
+    $('#editor-apply').onclick=()=>apply($('#editor-json').value);
+    $('#editor-import').onclick=()=>$('#editor-file').click();
+    $('#editor-file').onchange=async e=>{const file=e.target.files[0];if(file){if(file.size>100000){status.textContent='关卡文件过大，请导入小于 100KB 的 JSON。';return;}const text=await file.text();if(!disposed)apply(text);}e.target.value='';};
+    $('#editor-data').onclick=()=>$('#editor-dialog').showModal();$('#editor-close').onclick=()=>$('#editor-dialog').close();
+    cleanups.push(()=>{disposed=true;playView?.dispose();editorArt?.destroy();});draw();write();if(validate())status.textContent=validate();
+  }
+  function initDifficulty() {
+    const t=theme();
+    const base={textStyle:{fontFamily:t.font,color:t.ink},grid:{left:45,right:20,top:25,bottom:35},tooltip:{trigger:'axis'},xAxis:{type:'category',axisLine:{lineStyle:{color:t.line}},axisTick:{show:false},axisLabel:{color:t.muted}},yAxis:{type:'value',axisLabel:{color:t.muted},splitLine:{lineStyle:{color:t.line}}}};
+    const curve=drawChart('curve-chart',base);
+    const curves={gentle:{data:[1,1.3,1.8,2.3,2.1,3.1,3.5,4.1,3.5,5.1,5.8,6.8],note:'教学 → 渐进 → 组合 → 巅峰。评分为设计示意。'},spike:{data:[1,1.5,6.8,7.4,7.8,8,8.1,8.3,8.4,8.5,8.6,8.8],note:'第 3 关过早陡升，应拆开难点，先教会规则。'},flat:{data:[1,1.2,1.2,1.3,1.2,1.3,1.2,1.3,1.3,1.2,1.3,1.3],note:'重复过多，增加新的顺序或机制关系。'}};
+    const change=k=>{curve.setOption({xAxis:{data:Array.from({length:12},(_,i)=>i+1)},yAxis:{min:0,max:10,name:'相对设计难度'},series:[{type:'line',data:curves[k].data,smooth:false,symbolSize:7,lineStyle:{width:3,color:t.accent},itemStyle:{color:t.accent},areaStyle:{color:t['accent-soft'],opacity:.5}}]});$('#curve-note').textContent=curves[k].note;$$('[data-curve]').forEach(b=>{b.classList.toggle('selected',b.dataset.curve===k);b.setAttribute('aria-pressed',b.dataset.curve===k);});};
+    $$('[data-curve]').forEach(b=>b.onclick=()=>change(b.dataset.curve));change('gentle');
+    const state=drawChart('state-chart',base);
+    const choose=(n,k)=>{let value=1n;for(let i=1;i<=k;i++)value=value*BigInt(n-i+1)/BigInt(i);return value;};
+    const count=(n,k)=>choose(n,k)*BigInt(n-k);
+    const update=()=>{
+      const n=+$('#state-n').value,k=+$('#state-k').value;
+      $('#state-n-out').textContent=n;$('#state-k-out').textContent=k;$('#state-bound').textContent=count(n,k).toLocaleString('en-US');
+      state.setOption({xAxis:{data:[1,2,3,4,5,6].map(i=>`${i} 个`)},yAxis:{name:'位置组合上界',axisLabel:{formatter:v=>v>=10000?(v/10000).toFixed(1)+'万':v,color:t.muted}},series:[{type:'bar',data:[1,2,3,4,5,6].map(i=>({value:Number(count(n,i)),itemStyle:{color:i===k?t.accent:t['accent-soft']}})),barMaxWidth:34}]});
+    };
+    $('#state-n').oninput=update;$('#state-k').oninput=update;update();
+    $$('[data-difficulty]').forEach(b=>b.onclick=()=>{const curveMode=b.dataset.difficulty==='curve';$('#curve-panel').hidden=!curveMode;$('#state-panel').hidden=curveMode;$$('[data-difficulty]').forEach(x=>x.classList.toggle('selected',x===b));curve.resize();state.resize();});
+    let disposed=false;cleanups.push(()=>{disposed=true;});
+    $('#run-search').onclick=async()=>{
+      const button=$('#run-search'),name=$('#search-level').value;button.disabled=true;$('#search-result').textContent='正在搜索……';
+      const result=await Puzzles.solve(Puzzles.levels[name]);if(disposed)return;button.disabled=false;
+      $('#search-result').textContent=result.kind==='solved'?`有解：${result.moves.length} 步，访问 ${result.visited.toLocaleString()} 个状态。`:result.kind==='unknown'?`访问 ${result.visited} 个状态，结论未知。`:`穷尽 ${result.visited} 个状态，无解。`;
+    };
+  }
+  function initFinish() {
+    const update=()=>{const count=$$('#finish-list input:checked').length;$('#finish-result').textContent=count===5?'保留这个作品，继续做下一关。':`已完成 ${count} / 5 项`;};
+    $$('[data-check]').forEach(c=>{c.checked=!!saved.checks[c.dataset.check];c.onchange=()=>{saved.checks[c.dataset.check]=c.checked;persist();update();};});update();
+    $('#copy-feedback').onclick=()=>copy($('#feedback-template').textContent);
+    $('#download-feedback').onclick=()=>download($('#feedback-template').textContent,'试玩反馈表.txt');
+  }
+  window.addEventListener('resize',()=>charts.forEach(c=>c.resize()));
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.target.closest('input,select,textarea,button,.puzzle-board')||$('#editor-dialog')?.open)return;
+    if(['ArrowRight','PageDown'].includes(e.key)&&chapter<lastChapter){e.preventDefault();location.hash=chapter+1;}
+    if(['ArrowLeft','PageUp'].includes(e.key)&&chapter>0){e.preventDefault();location.hash=chapter-1;}
+  });
+  window.addEventListener('hashchange',()=>show(true));
+  show();
+})();

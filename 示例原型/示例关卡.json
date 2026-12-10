@@ -1,0 +1,23 @@
+{
+  "n": 5,
+  "starts": [
+    10
+  ],
+  "homes": [
+    14
+  ],
+  "walkable": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    7,
+    8
+  ],
+  "crates": [],
+  "gates": [],
+  "full": true,
+  "push": true,
+  "sourceId": "02"
+}
