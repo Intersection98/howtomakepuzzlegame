@@ -304,7 +304,7 @@
   }
   function initPolish() {
     const level=ProjectAssets.levels['06'];
-    let enabled=saved.soundDemo!==false,playing=false,applying=false,timer,controller,lastBlocked=-Infinity;
+    let enabled=saved.soundDemo!==false,playing=false,applying=false,timer,winTimer,controller;
     const music=TutorialAudio.createActionMusic({enabled,stage:6});
     const soundButton=$('#demo-sound'),replayButton=$('#demo-replay'),status=$('#sound-demo-status');
     const labels={extend:'伸长',retract:'回缩',push:'推动',blocked:'受阻',home:'回窝',victory:'通关',undo:'撤销',reset:'重置'};
@@ -314,13 +314,14 @@
     };
     const stopReplay=()=>{
       playing=false;clearTimeout(timer);controller?.abort();controller=null;
+      clearTimeout(winTimer);winTimer=null;
       replayButton.textContent='演示一遍';
     };
-    const view=addView('sound-game',level,{onAction:action=>{
+    const view=addView('sound-game',level,{originalInput:true,onAction:action=>{
       if(playing&&!applying)stopReplay();
+      clearTimeout(winTimer);winTimer=null;
       if(action.kind==='blocked'){
-        if(performance.now()-lastBlocked<150)return;
-        lastBlocked=performance.now();music.feedback(190,.045);feedback('blocked');return;
+        if(!action.silent)music.feedback(140,.04);feedback('blocked');return;
       }
       if(action.kind==='reset'){music.reset(6);feedback('reset');return;}
       if(action.kind==='undo'){music.feedback(260);feedback('undo');return;}
@@ -330,9 +331,11 @@
       music.step(kind,action.cat);feedback(kind);
       const arrived=after.paths.some((path,k)=>path.at(-1)===level.homes[k]&&before.paths[k].at(-1)!==level.homes[k]);
       if(arrived){music.home();feedback('home');}
-      if(Puzzles.won(level,after)&&!Puzzles.won(level,before)){music.victory(music.time+.35);feedback('victory');}
+      if(Puzzles.won(level,after)&&!Puzzles.won(level,before)){
+        winTimer=setTimeout(()=>{winTimer=null;if(!view.disposed&&Puzzles.won(level,view.state)){music.victory();feedback('victory');}},450);
+      }
     }});
-    const unlock=()=>music.unlock();
+    const unlock=()=>{if(playing&&!applying)stopReplay();music.unlock();};
     view.el.addEventListener('pointerdown',unlock,{capture:true,passive:true});
     view.el.addEventListener('keydown',unlock,{capture:true});
     soundButton.textContent=enabled?'音效：开':'音效：关';
@@ -354,7 +357,7 @@
         catch{if(current.signal.aborted)return;status.textContent='暂未开启音频，可以继续观看动作演示。';}
       }
       if(current.signal.aborted)return;
-      const actions=[{k:0,dest:9,blocked:true},{k:0,dest:11},{k:0,dest:10},...level.solution];
+      const actions=[{k:0,dest:5,blocked:true},{k:0,dest:11},{k:0,dest:10},...level.solution];
       let index=0;
       const next=()=>{
         if(!playing||current.signal.aborted)return;
@@ -366,9 +369,11 @@
       };
       next();
     };
-    const onVisibility=()=>{if(document.hidden){stopReplay();music.stop();}};
+    const onVisibility=()=>{if(document.hidden){stopReplay();view.stopRetract();music.stop();}};
+    const onBlur=()=>{stopReplay();view.stopRetract();music.stop();};
     document.addEventListener('visibilitychange',onVisibility);
-    cleanups.push(()=>{stopReplay();music.dispose();document.removeEventListener('visibilitychange',onVisibility);});
+    window.addEventListener('blur',onBlur);
+    cleanups.push(()=>{stopReplay();music.dispose();document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('blur',onBlur);});
   }
   function initFinish() {
     const update=()=>{const count=$$('#finish-list input:checked').length;$('#finish-result').textContent=count===5?'保留这个作品，继续做下一关。':`已完成 ${count} / 5 项`;};

@@ -132,7 +132,7 @@
         this.el.innerHTML = `<div class="puzzle-board" tabindex="0" role="application" aria-label="解谜棋盘。方向键移动当前猫，Tab 切换到控件；也可拖动猫头。"></div>
           <div class="puzzle-mini-info"><span class="coverage"></span><span class="mode"></span></div>
           <div class="actions cat-select"></div>
-          <div class="actions puzzle-tools"><button class="button secondary undo">撤销</button><button class="button secondary reset">重置</button><button class="button secondary hint">提示一步</button>${options.toggle ? '<button class="button secondary skin">换成数字</button>' : ''}</div>
+          <div class="actions puzzle-tools">${options.originalInput?'<button class="button secondary retract" aria-label="缩回当前猫，按住可连续缩回">缩回来</button>':''}<button class="button secondary undo">撤销</button><button class="button secondary reset">重置</button><button class="button secondary hint">提示一步</button>${options.toggle ? '<button class="button secondary skin">换成数字</button>' : ''}</div>
           <div class="dpad" aria-label="方向控制"><button data-dir="up" aria-label="向上">↑</button><button data-dir="left" aria-label="向左">←</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div>
           <p class="status" role="status" aria-live="polite"></p>`;
         this.board = this.el.querySelector('.puzzle-board'); this.status = this.el.querySelector('.status');
@@ -143,9 +143,21 @@
         this.el.querySelector('.undo').addEventListener('click', () => this.undo());
         this.el.querySelector('.reset').addEventListener('click', () => this.reset());
         this.el.querySelector('.hint').addEventListener('click', () => this.hint());
+        const retractButton=this.el.querySelector('.retract');
+        retractButton?.addEventListener('pointerdown',e=>{
+          if(e.button!==0)return;
+          e.preventDefault();retractButton.setPointerCapture(e.pointerId);this.drag=null;this.stopRetract();
+          if(!this.retract())return;
+          if(this.state.paths[this.active].length>1)this.retractTimer=setInterval(()=>{
+            if(!this.retract(false)||this.state.paths[this.active].length<=1)this.stopRetract();
+          },110);
+        });
+        for(const type of ['pointerup','pointercancel','lostpointercapture'])retractButton?.addEventListener(type,()=>this.stopRetract());
+        retractButton?.addEventListener('click',e=>{if(e.detail===0){this.stopRetract();this.retract();}});
         this.el.querySelector('.skin')?.addEventListener('click', () => { this.cat = !this.cat; this.el.querySelector('.skin').textContent = this.cat ? '换成数字' : '换成猫咪'; this.render(); });
         this.el.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => this.direction(b.dataset.dir)));
         this.board.addEventListener('keydown', e => {
+          if(options.originalInput&&e.key.toLowerCase()==='s'){e.preventDefault();this.stopRetract();this.retract();return;}
           const dir = { ArrowUp: 'up', ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', w: 'up', a: 'left', s: 'down', d: 'right' }[e.key];
           if (dir) { e.preventDefault(); this.direction(dir); }
           if (e.key === 'z') { e.preventDefault(); this.undo(); }
@@ -153,12 +165,17 @@
         });
         this.board.addEventListener('pointerdown', e => {
           if (e.button !== 0) return;
-          this.board.focus({ preventScroll: true }); this.board.setPointerCapture(e.pointerId);
+          this.stopRetract();this.board.focus({ preventScroll: true });
           const c = this.cell(e.clientX, e.clientY);
           const owner = this.state.paths.findIndex(p => p.includes(c));
+          if(options.originalInput&&owner<0){this.message('先摸摸猫头或猫身，再带它移动。');return;}
+          this.board.setPointerCapture(e.pointerId);
           if (owner >= 0) this.active = owner;
           this.drag = { x: e.clientX, y: e.clientY }; this.lastCell = c;
-          if (owner < 0) this.step(c); else this.render();
+          if(options.originalInput&&owner>=0){
+            if(!this.trimTo(this.state.paths[owner].indexOf(c)+1)){this.drag=null;return;}
+          }else if (owner < 0) this.step(c);
+          this.render();
         });
         this.board.addEventListener('pointermove', e => {
           if (!this.drag) return;
@@ -167,7 +184,7 @@
           const samples = Math.max(1, Math.ceil(distance / (r.width / level.n / 5)));
           for (let i = 1; i <= samples; i++) {
             const c = this.cell(this.drag.x + (e.clientX-this.drag.x)*i/samples, this.drag.y + (e.clientY-this.drag.y)*i/samples);
-            if (c !== this.lastCell && c >= 0) { this.step(c, true); this.lastCell = c; }
+            if (c !== this.lastCell && c >= 0) { const ok=this.step(c, true); this.lastCell = c; if(options.originalInput&&!ok)break; }
           }
           this.drag = { x: e.clientX, y: e.clientY };
         });
@@ -188,6 +205,10 @@
         this.step(head + { up: -this.level.n, left: -1, down: this.level.n, right: 1 }[dir]);
       }
       step(dest, quiet = false) {
+        if(this.options.originalInput&&dest===this.state.paths[this.active].at(-1))return true;
+        if(this.options.originalInput&&!near(this.state.paths[this.active].at(-1),dest,this.level.n)){
+          this.message('边缘挡住了，换个方向试试。');this.action('blocked',undefined,true);return false;
+        }
         const result = move(this.level, this.state, this.active, dest);
         if (!result.state) {
           if (!quiet) { this.message(result.error); this.board.classList.remove('feedback-shake'); void this.board.offsetWidth; this.board.classList.add('feedback-shake'); }
@@ -197,12 +218,31 @@
         this.history.push(clone(this.state)); this.state = result.state; this.version++; this.render(); this.changed(); this.action('move',this.history.at(-1)); return true;
       }
       undo() {
+        this.stopRetract();
         if (!this.history.length) { this.message('还没有可以撤销的动作。'); return; }
         const before=this.state;
         this.state = this.history.pop(); this.version++; this.render(); this.changed(); this.action('undo',before);
       }
-      reset() { const before=this.state; this.state = initial(this.level); this.active = 0; this.history = []; this.version++; this.render(); this.changed(); this.action('reset',before); }
-      action(kind,before) { this.options.onAction?.({kind,cat:this.active,before:before&&clone(before),after:clone(this.state)}); }
+      reset() { this.stopRetract();const before=this.state; this.state = initial(this.level); this.active = 0; this.history = []; this.version++; this.render(); this.changed(); this.action('reset',before); }
+      trimTo(length,remember=true) {
+        const before=this.state,path=before.paths[this.active];
+        if(length>=path.length)return true;
+        let after;
+        if(this.level.projectLayout){
+          const result=Project.rules(this.level).trim(before.paths,this.active,length,before.crates);
+          if(!result.ok){this.message('门内仍有猫身，不能松开对应开关。');this.action('blocked');return false;}
+          after={paths:clone(result.paths),crates:[...result.crates]};
+        }else{after=clone(before);after.paths[this.active]=path.slice(0,Math.max(1,length));}
+        if(remember)this.history.push(clone(before));
+        this.state=after;this.version++;this.render();this.changed();this.action('move',before);return true;
+      }
+      retract(remember=true) {
+        const path=this.state.paths[this.active];
+        if(path.length<=1){this.message('猫猫已经缩成小小一团啦。');return false;}
+        return this.trimTo(path.length-1,remember);
+      }
+      stopRetract() { clearInterval(this.retractTimer);this.retractTimer=null; }
+      action(kind,before,silent=false) { this.options.onAction?.({kind,cat:this.active,before:before&&clone(before),after:clone(this.state),silent}); }
       changed() { this.options.onChange?.(clone(this.state)); }
       message(text) { this.status.textContent = text; this.status.classList.toggle('success', won(this.level, this.state)); }
       render() {
@@ -218,7 +258,7 @@
         this.el.querySelector('.coverage').textContent = `已占 ${used} / ${available} 格`;
         this.el.querySelector('.mode').textContent = '必须铺满';
         this.el.querySelectorAll('button[data-cat]').forEach(b => { b.textContent=this.cat?this.names[+b.dataset.cat]:`数字 ${+b.dataset.cat+1}`;b.classList.toggle('selected', +b.dataset.cat === this.active); b.setAttribute('aria-pressed', +b.dataset.cat === this.active); });
-        this.message(won(this.level, this.state) ? '完成！回窝并铺满了盘面。' : '拖动头部 · 方向键移动 · Z 撤销');
+        this.message(won(this.level, this.state) ? '完成！回窝并铺满了盘面。' : this.options.originalInput?'点猫身 / 按住「缩回来」 / S 回缩':'拖动头部 · 方向键移动 · Z 撤销');
       }
       async hint() {
         const v = this.version, button = this.el.querySelector('.hint');
@@ -241,7 +281,7 @@
         else this.message(result.message || `穷尽 ${result.visited} 个可达状态，没有解。试着撤销或重置。`);
         return result;
       }
-      dispose() { this.disposed = true; this.version++;this.art?.destroy(); }
+      dispose() { this.stopRetract();this.disposed = true; this.version++;this.art?.destroy(); }
     }
     const levels = {
       number: clone(Project.levels['05']),

@@ -96,7 +96,7 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
         </div>
         <p id="sound-demo-status" class="callout" aria-live="polite">点击「演示一遍」，或直接拖动猫猫试试。</p>
       </div>
-    </div>`);
+    </div><a class="polish-game-link" href="https://www.bilibili.com/toy/stretchycats/index.html" target="_blank" rel="noopener">打开原版游戏 ↗</a>`);
   const overview=()=>`${heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。')}<div class="overview-grid">${[
     ['01','理解规则',[1,2,3,4,5,6]],
     ['02','做出游戏',[7,8,9,10,11]],
