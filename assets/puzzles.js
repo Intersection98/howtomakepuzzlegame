@@ -191,15 +191,18 @@
         const result = move(this.level, this.state, this.active, dest);
         if (!result.state) {
           if (!quiet) { this.message(result.error); this.board.classList.remove('feedback-shake'); void this.board.offsetWidth; this.board.classList.add('feedback-shake'); }
+          this.action('blocked');
           return false;
         }
-        this.history.push(clone(this.state)); this.state = result.state; this.version++; this.render(); this.changed(); return true;
+        this.history.push(clone(this.state)); this.state = result.state; this.version++; this.render(); this.changed(); this.action('move',this.history.at(-1)); return true;
       }
       undo() {
         if (!this.history.length) { this.message('还没有可以撤销的动作。'); return; }
-        this.state = this.history.pop(); this.version++; this.render(); this.changed();
+        const before=this.state;
+        this.state = this.history.pop(); this.version++; this.render(); this.changed(); this.action('undo',before);
       }
-      reset() { this.state = initial(this.level); this.active = 0; this.history = []; this.version++; this.render(); this.changed(); }
+      reset() { const before=this.state; this.state = initial(this.level); this.active = 0; this.history = []; this.version++; this.render(); this.changed(); this.action('reset',before); }
+      action(kind,before) { this.options.onAction?.({kind,cat:this.active,before:before&&clone(before),after:clone(this.state)}); }
       changed() { this.options.onChange?.(clone(this.state)); }
       message(text) { this.status.textContent = text; this.status.classList.toggle('success', won(this.level, this.state)); }
       render() {

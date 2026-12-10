@@ -2,8 +2,9 @@ window.Lessons=(()=>{
   const titles=['什么是逻辑解谜','为什么从逻辑解谜开始','经典逻辑解谜元题型','AI Agent 做游戏','做一个数连原型','增加趣味','加入推箱子','增加更多机制','做一个关卡编辑器','难度曲线与状态空间','更多的话'];
   titles.splice(3,0,'独立游戏案例 · 14种扫雷变体','独立游戏案例 · 沉星之序');
   titles.unshift('一些常见的游戏类别');
+  titles.splice(13,0,'继续打磨细节');
   const chapterHeading=(n,title,text,author='')=>`<div class="chapter-heading"><div class="eyebrow">CHAPTER ${String(n).padStart(2,'0')} / ${titles.length}</div><h1>${title}</h1>${author?`<p class="case-author">作者：${author}</p>`:''}<p class="lede">${text}</p></div>`;
-  const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===0?0:(renumber&&n>=4?n+2:n)+1,title,text,author);
+  const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===11?titles.length:n===0?0:(renumber&&n>=4?n+2:n)+1,title,text,author);
   const points=items=>`<div class="points">${items.map(([title,text])=>`<div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>`;
   const card=(n,title,text)=>`<article class="card"><span class="big-number">${n}</span><h3>${title}</h3><p>${text}</p></article>`;
   const agentTool=(type,name,text,image,width,height,url)=>`<article class="card agent-tool"><span class="agent-tool-type">${type}</span><h3>${name}</h3><a class="agent-screenshot" href="assets/agent-tools/${image}" target="_blank" rel="noopener" aria-label="查看${name}完整界面截图"><img src="assets/agent-tools/${image}" alt="${name}官方界面截图" width="${width}" height="${height}"></a><p>${text}</p><a href="${url}" target="_blank" rel="noopener">了解${name==='TRAE'?' TRAE':name} ↗</a></article>`;
@@ -77,10 +78,29 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
   const genreCard=([name,text,example,path])=>`<article class="card genre-card"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${path}"/></svg><h3 class="genre-name">${name}<span class="genre-example">${example}</span></h3><p>${text}</p></article>`;
   const genreGroup=items=>`<section class="genre-group"><div class="genre-grid">${items.map(genreCard).join('')}</div></section>`;
   content.unshift(()=>`${chapterHeading(1,'一些常见的游戏类别','先认识不同的玩法，再选择适合自己的起点。')}<div class="genre-page">${genreGroup(genres.slice(0,8))}${genreGroup(genres.slice(8))}<p class="genre-note">类别可交叉：同一游戏能拥有多个类型与机制标签。</p></div>`);
+  content.splice(13,0,()=>`${chapterHeading(14,'继续打磨细节','给每次操作一点回应，让规则变得有手感。')}
+    <div class="experiment polish-experiment">
+      <div class="sound-demo">
+        <div class="sound-demo-controls">
+          <button id="demo-sound" class="button secondary" aria-pressed="true">音效：开</button>
+          <button id="demo-replay" class="button">演示一遍</button>
+        </div>
+        <div id="sound-game"></div>
+      </div>
+      <div class="demo-notes polish-notes">
+        ${points([['声音跟着动作','伸长、回缩、推动、回窝，听得出不同。'],['反馈要及时','操作发生后再回应，受阻也有明确提示。'],['适度，也能关闭','短音效、轻音量；开关对比前后的手感。']])}
+        <div class="sound-events" aria-label="音效反馈">
+          <span data-sound-event="extend">伸长</span><span data-sound-event="retract">回缩</span>
+          <span data-sound-event="push">推动</span><span data-sound-event="blocked">受阻</span>
+          <span data-sound-event="home">回窝</span><span data-sound-event="victory">通关</span>
+        </div>
+        <p id="sound-demo-status" class="callout" aria-live="polite">点击「演示一遍」，或直接拖动猫猫试试。</p>
+      </div>
+    </div>`);
   const overview=()=>`${heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。')}<div class="overview-grid">${[
     ['01','理解规则',[1,2,3,4,5,6]],
     ['02','做出游戏',[7,8,9,10,11]],
-    ['03','完善作品',[12,13,14]]
+    ['03','完善作品',[12,13,14,15]]
   ].map(([step,label,chapters])=>`<section class="card overview-card"><span class="big-number">${step}</span><h2>${label}</h2><div class="overview-chapters">${chapters.map(n=>`<a href="#${n}"><span>${String(n).padStart(2,'0')}</span>${titles[n-1]}<i aria-hidden="true">→</i></a>`).join('')}</div></section>`).join('')}</div>`;
   return {titles,content,prompts,overview,islandPuzzle};
 })();

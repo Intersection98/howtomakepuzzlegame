@@ -19,6 +19,11 @@
     if(Number.isInteger(saved.last)&&saved.last>=1)saved.last+=1;
     saved.chapterLayout=3;
   }
+  if(saved.chapterLayout<4){
+    if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=14?n+1:n);
+    if(Number.isInteger(saved.last)&&saved.last>=14)saved.last+=1;
+    saved.chapterLayout=4;
+  }
   saved.done = Array.isArray(saved.done) ? [...new Set(saved.done.filter(n=>Number.isInteger(n)&&n>=0&&n<=lastChapter))] : [];
   saved.checks ||= {}; saved.games ||= {};
   if(saved.version!==2){saved.games={};if(saved.editor?.n===4&&saved.editor.walkable?.length===16&&saved.editor.starts?.[0]===0&&saved.editor.homes?.[0]===12)delete saved.editor;saved.version=2;}
@@ -86,9 +91,7 @@
     $('#previous').disabled=chapter===0;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':chapter===0?'开始第 1 章 →':'下一页 →';
     progress();
     $$('[data-copy-prompt]').forEach(b=>b.onclick=()=>copy(Lessons.prompts[b.dataset.copyPrompt]));
-    const previousChapter=chapter>0?chapter-1:0;
-    const originalChapter=previousChapter>=6?previousChapter-2:previousChapter>=4?null:previousChapter;
-    if(originalChapter)({1:initKeys,3:initClassics,4:initAgent,5:initNumber,6:initCats,7:initPush,8:initMechanisms,9:initEditor,10:initDifficulty,11:initFinish}[originalChapter])?.();
+    ({2:initKeys,4:initClassics,7:initAgent,8:initNumber,9:initCats,10:initPush,11:initMechanisms,12:initEditor,13:initDifficulty,14:initPolish,15:initFinish}[chapter])?.();
     if(focus){window.scrollTo({top:0,behavior:'instant'});$('#lesson').focus({preventScroll:true});}
   }
   function initKeys() {
@@ -298,6 +301,74 @@
       const result=await Puzzles.solve(Puzzles.levels[name]);if(disposed)return;button.disabled=false;
       $('#search-result').textContent=result.kind==='solved'?`有解：${result.moves.length} 步，访问 ${result.visited.toLocaleString()} 个状态。`:result.kind==='unknown'?`访问 ${result.visited} 个状态，结论未知。`:`穷尽 ${result.visited} 个状态，无解。`;
     };
+  }
+  function initPolish() {
+    const level=ProjectAssets.levels['06'];
+    let enabled=saved.soundDemo!==false,playing=false,applying=false,timer,controller,lastBlocked=-Infinity;
+    const music=TutorialAudio.createActionMusic({enabled,stage:6});
+    const soundButton=$('#demo-sound'),replayButton=$('#demo-replay'),status=$('#sound-demo-status');
+    const labels={extend:'伸长',retract:'回缩',push:'推动',blocked:'受阻',home:'回窝',victory:'通关',undo:'撤销',reset:'重置'};
+    const feedback=kind=>{
+      $$('[data-sound-event]').forEach(el=>el.classList.toggle('selected',el.dataset.soundEvent===kind));
+      status.textContent=`刚才：${labels[kind]}${enabled?' · 声音跟着操作发生。':' · 音效已关闭，对比一下手感。'}`;
+    };
+    const stopReplay=()=>{
+      playing=false;clearTimeout(timer);controller?.abort();controller=null;
+      replayButton.textContent='演示一遍';
+    };
+    const view=addView('sound-game',level,{onAction:action=>{
+      if(playing&&!applying)stopReplay();
+      if(action.kind==='blocked'){
+        if(performance.now()-lastBlocked<150)return;
+        lastBlocked=performance.now();music.feedback(190,.045);feedback('blocked');return;
+      }
+      if(action.kind==='reset'){music.reset(6);feedback('reset');return;}
+      if(action.kind==='undo'){music.feedback(260);feedback('undo');return;}
+      const before=action.before,after=action.after;
+      const kind=after.paths[action.cat].length<before.paths[action.cat].length?'retract':
+        JSON.stringify(after.crates)!==JSON.stringify(before.crates)?'push':'extend';
+      music.step(kind,action.cat);feedback(kind);
+      const arrived=after.paths.some((path,k)=>path.at(-1)===level.homes[k]&&before.paths[k].at(-1)!==level.homes[k]);
+      if(arrived){music.home();feedback('home');}
+      if(Puzzles.won(level,after)&&!Puzzles.won(level,before)){music.victory(music.time+.35);feedback('victory');}
+    }});
+    const unlock=()=>music.unlock();
+    view.el.addEventListener('pointerdown',unlock,{capture:true,passive:true});
+    view.el.addEventListener('keydown',unlock,{capture:true});
+    soundButton.textContent=enabled?'音效：开':'音效：关';
+    soundButton.setAttribute('aria-pressed',String(enabled));
+    soundButton.onclick=()=>{
+      enabled=!enabled;saved.soundDemo=enabled;persist();music.setEnabled(enabled);
+      soundButton.textContent=enabled?'音效：开':'音效：关';
+      soundButton.setAttribute('aria-pressed',String(enabled));
+      if(enabled)music.feedback(440,.1);
+      status.textContent=enabled?'音效已开启，直接试玩或演示一遍。':'音效已关闭，再试同样的操作对比手感。';
+    };
+    replayButton.onclick=async()=>{
+      if(playing){stopReplay();music.stop();status.textContent='演示已停止，可以继续自己试玩。';return;}
+      playing=true;replayButton.textContent='停止演示';controller=new AbortController();
+      const current=controller;
+      applying=true;view.reset();applying=false;
+      if(enabled){
+        try{await music.prepare(current.signal);}
+        catch{if(current.signal.aborted)return;status.textContent='暂未开启音频，可以继续观看动作演示。';}
+      }
+      if(current.signal.aborted)return;
+      const actions=[{k:0,dest:9,blocked:true},{k:0,dest:11},{k:0,dest:10},...level.solution];
+      let index=0;
+      const next=()=>{
+        if(!playing||current.signal.aborted)return;
+        const action=actions[index++];
+        if(!action){stopReplay();return;}
+        applying=true;view.active=action.k;const ok=view.step(action.dest);applying=false;
+        if(!ok&&!action.blocked){stopReplay();return;}
+        timer=setTimeout(next,480);
+      };
+      next();
+    };
+    const onVisibility=()=>{if(document.hidden){stopReplay();music.stop();}};
+    document.addEventListener('visibilitychange',onVisibility);
+    cleanups.push(()=>{stopReplay();music.dispose();document.removeEventListener('visibilitychange',onVisibility);});
   }
   function initFinish() {
     const update=()=>{const count=$$('#finish-list input:checked').length;$('#finish-result').textContent=count===5?'保留这个作品，继续做下一关。':`已完成 ${count} / 5 项`;};
