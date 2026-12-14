@@ -1,0 +1,318 @@
+{
+  "source": "Toy CLI · toy mylist --page 1 --size 50 --json",
+  "total": 24,
+  "covers": [
+    {
+      "id": "64833206622208",
+      "title": "你的TGA获奖榜单",
+      "category": "TOOL",
+      "url": "https://www.bilibili.com/toy/thegameawards/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/thegameawards/poster_92160.jpg",
+      "original": "thegameawards.jpg",
+      "file": "thegameawards.webp",
+      "original_size": [
+        2400,
+        1800
+      ]
+    },
+    {
+      "id": "64763946089472",
+      "title": "套大鹅",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/gooseringtoss/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/gooseringtoss/poster_91764.jpg",
+      "original": "gooseringtoss.jpg",
+      "file": "gooseringtoss.webp",
+      "original_size": [
+        2240,
+        1680
+      ]
+    },
+    {
+      "id": "63055803448320",
+      "title": "TOY游戏世界·创刊号",
+      "category": "COLLECTION",
+      "url": "https://www.bilibili.com/toy/toygameworld/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/toygameworld/poster_82778.jpg",
+      "original": "toygameworld.jpg",
+      "file": "toygameworld.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "62321208851456",
+      "title": "所有玩家头像汇聚成圣诞树",
+      "category": "INTERACTIVE_PLAY",
+      "url": "https://www.bilibili.com/toy/Christmaswithyou/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/Christmaswithyou/poster_78208.jpg",
+      "original": "Christmaswithyou.jpg",
+      "file": "Christmaswithyou.webp",
+      "original_size": [
+        1024,
+        768
+      ]
+    },
+    {
+      "id": "61601684388864",
+      "title": "捏你的崽·OC表情包生成器",
+      "category": "TOOL",
+      "url": "https://www.bilibili.com/toy/neinidezai/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/neinidezai/poster_74494.jpg",
+      "original": "neinidezai.jpg",
+      "file": "neinidezai.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "60490575255552",
+      "title": "分形噪波游戏厅",
+      "category": "COLLECTION",
+      "url": "https://www.bilibili.com/toy/fractalnoisearcade/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/fractalnoisearcade/poster_69973.jpg",
+      "original": "fractalnoisearcade.jpg",
+      "file": "fractalnoisearcade.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "60085703539712",
+      "title": "人类文明显微镜",
+      "category": "OTHER",
+      "url": "https://www.bilibili.com/toy/CivilizationAtlas/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/CivilizationAtlas/poster_67261.jpg",
+      "original": "CivilizationAtlas.jpg",
+      "file": "CivilizationAtlas.webp",
+      "original_size": [
+        2400,
+        1800
+      ]
+    },
+    {
+      "id": "59707658337280",
+      "title": "宝可梦节奏天国·快拳郎的格斗道场！",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/HitmonchansFightingDojo/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/HitmonchansFightingDojo/poster_65603.jpg",
+      "original": "HitmonchansFightingDojo.jpg",
+      "file": "HitmonchansFightingDojo.webp",
+      "original_size": [
+        1200,
+        900
+      ]
+    },
+    {
+      "id": "58817526365184",
+      "title": "小跳蛙！节奏音游",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/leapfog/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/leapfog/poster_61705.jpg",
+      "original": "leapfog.jpg",
+      "file": "leapfog.webp",
+      "original_size": [
+        1464,
+        1098
+      ]
+    },
+    {
+      "id": "57171609918464",
+      "title": "算法地盘大作战",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/algorithmturfwars/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/algorithmturfwars/poster_54993.jpg",
+      "original": "algorithmturfwars.jpg",
+      "file": "algorithmturfwars.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "55476012448768",
+      "title": "百变怪电子捏捏",
+      "category": "INTERACTIVE_PLAY",
+      "url": "https://www.bilibili.com/toy/DittoSquishy/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/DittoSquishy/poster_50725.jpg",
+      "original": "DittoSquishy.jpg",
+      "file": "DittoSquishy.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "54709465644032",
+      "title": "火柴人向前冲·趣味物理模拟游戏",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/jEAjzbsdO0QaRr4d/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/jEAjzbsdO0QaRr4d/poster_47529.jpg",
+      "original": "jEAjzbsdO0QaRr4d.jpg",
+      "file": "jEAjzbsdO0QaRr4d.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "52207223314432",
+      "title": "猫是液体·软乎乎的连线推箱子解谜游戏",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/stretchycats/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/stretchycats/poster_41397.jpg",
+      "original": "stretchycats.jpg",
+      "file": "stretchycats.webp",
+      "original_size": [
+        2400,
+        1800
+      ]
+    },
+    {
+      "id": "51869179189248",
+      "title": "幕间回响 · 电影台词查找",
+      "category": "TOOL",
+      "url": "https://www.bilibili.com/toy/betweenframes/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/betweenframes/poster_40751.jpg",
+      "original": "betweenframes.jpg",
+      "file": "betweenframes.webp",
+      "original_size": [
+        1200,
+        900
+      ]
+    },
+    {
+      "id": "51053009570816",
+      "title": "傅立叶变换生成器",
+      "category": "TOOL",
+      "url": "https://www.bilibili.com/toy/Fouriertransform/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/Fouriertransform/poster_39245.jpg",
+      "original": "Fouriertransform.jpg",
+      "file": "Fouriertransform.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "50136570924032",
+      "title": "挪挪动物园",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/NudgeZoo/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/NudgeZoo/poster_38676.jpg",
+      "original": "NudgeZoo.jpg",
+      "file": "NudgeZoo.webp",
+      "original_size": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "id": "48581482384384",
+      "title": "别问模型·扮演大模型对话解谜游戏",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/DoNotAskLLM/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/DoNotAskLLM/poster_34483.jpg",
+      "original": "DoNotAskLLM.jpg",
+      "file": "DoNotAskLLM.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "37261009999872",
+      "title": "双人棋类游戏必胜的秘密 · 分形噪波实验室",
+      "category": "INTERACTIVE_PLAY",
+      "url": "https://www.bilibili.com/toy/thelogicofwinning/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/thelogicofwinning/poster_18592.jpg",
+      "original": "thelogicofwinning.jpg",
+      "file": "thelogicofwinning.webp",
+      "original_size": [
+        2400,
+        1800
+      ]
+    },
+    {
+      "id": "36595826939904",
+      "title": "连线棋",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/connectchess/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/connectchess/poster_17875.jpg",
+      "original": "connectchess.jpg",
+      "file": "connectchess.webp",
+      "original_size": [
+        2874,
+        2156
+      ]
+    },
+    {
+      "id": "35113815760896",
+      "title": "谁是挪车王",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/parkingking/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/parkingking/poster_16600.jpg",
+      "original": "parkingking.jpg",
+      "file": "parkingking.webp",
+      "original_size": [
+        1600,
+        1200
+      ]
+    },
+    {
+      "id": "34176581744640",
+      "title": "绝岭破局 · 双人抽象棋挑战",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/Ridgebreak/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/Ridgebreak/poster_19758.jpg",
+      "original": "Ridgebreak.jpg",
+      "file": "Ridgebreak.webp",
+      "original_size": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "id": "33367647315968",
+      "title": "爆袋旅团",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/Bagburst/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/Bagburst/poster_14960.jpg",
+      "original": "Bagburst.jpg",
+      "file": "Bagburst.webp",
+      "original_size": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "id": "31472128089088",
+      "title": "全自动区分人类与计算机的图灵测试",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/CAPTCHAGAME/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/CAPTCHAGAME/poster_13371.jpg",
+      "original": "CAPTCHAGAME.jpg",
+      "file": "CAPTCHAGAME.webp",
+      "original_size": [
+        1290,
+        967
+      ]
+    },
+    {
+      "id": "31102123367424",
+      "title": "猫咪连线100",
+      "category": "GAME",
+      "url": "https://www.bilibili.com/toy/Zk2T1Us6rjnihvTJ/index.html",
+      "poster_url": "https://i0.hdslb.com/bfs/static/toy/app/Zk2T1Us6rjnihvTJ/poster_13042.jpg",
+      "original": "Zk2T1Us6rjnihvTJ.jpg",
+      "file": "Zk2T1Us6rjnihvTJ.webp",
+      "original_size": [
+        1695,
+        1271
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
   'use strict';
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const coverWall=$('#home-cover-wall');
   const storeKey = 'logic-tutorial-v1';
   const lastChapter = Lessons.titles.length;
   const pageCount = lastChapter + 1;
@@ -92,8 +93,28 @@
   function show(focus = false) {
     views.forEach(v=>v.dispose());views=[];charts.forEach(c=>c.dispose());charts=[];cleanups.forEach(f=>f());cleanups=[];Classics.dispose();
     const n=Number(location.hash.slice(1));chapter=n>=0&&n<=lastChapter&&Number.isInteger(n)?n:0;
+    document.body.classList.toggle('is-home',chapter===0);
+    coverWall.hidden=chapter!==0;
+    if(chapter===0&&!coverWall.firstElementChild&&window.ToyCovers?.length){
+      const mosaic=document.createElement('div');mosaic.className='cover-mosaic';
+      const tiles=document.createDocumentFragment();
+      for(const cover of window.ToyCovers){
+        const link=document.createElement('a');link.className='cover-tile';
+        link.href=cover.url;link.target='_blank';link.rel='noopener noreferrer';
+        link.setAttribute('aria-label','打开'+cover.title);link.title=cover.title;
+        link.dataset.toyId=cover.id;link.dataset.toyTitle=cover.title;
+        link.tabIndex=0;
+        const image=document.createElement('img');
+        image.src='assets/toy-covers/'+encodeURIComponent(cover.file);
+        image.alt='';image.decoding='async';image.width=768;image.height=576;
+        image.dataset.toyId=cover.id;image.dataset.toyTitle=cover.title;
+        link.append(image);tiles.append(link);
+      }
+      mosaic.append(tiles);coverWall.append(mosaic);
+    }
     saved.last=chapter;persist();document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);
     $('#lesson').innerHTML=chapter===0?Lessons.overview():Lessons.content[chapter-1]();
+    if(chapter===0)$('#lesson').append(coverWall);
     $('#lesson').scrollTop=0;
     document.title=`${chapter}. ${chapter===0?'教程总览':Lessons.titles[chapter-1]} · 从 0 开始做逻辑解谜游戏`;
     $('#previous').disabled=chapter===0;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':chapter===0?'开始第 1 章 →':'下一页 →';

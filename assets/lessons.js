@@ -4,8 +4,9 @@ window.Lessons=(()=>{
   titles.unshift('一些常见的游戏类别');
   titles.splice(13,0,'继续打磨细节');
   titles.splice(14,0,'部署与发布');
+  titles.push('参考文献与推荐资料');
   const chapterHeading=(n,title,text,author='')=>`<div class="chapter-heading"><div class="eyebrow">CHAPTER ${String(n).padStart(2,'0')} / ${titles.length}</div><h1>${title}</h1>${author?`<p class="case-author">作者：${author}</p>`:''}<p class="lede">${text}</p></div>`;
-  const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===11?titles.length:n===0?0:(renumber&&n>=4?n+2:n)+1,title,text,author);
+  const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===11?titles.indexOf('更多的话')+1:n===0?0:(renumber&&n>=4?n+2:n)+1,title,text,author);
   const points=items=>`<div class="points">${items.map(([title,text])=>`<div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>`;
   const card=(n,title,text)=>`<article class="card"><span class="big-number">${n}</span><h3>${title}</h3><p>${text}</p></article>`;
   const agentTool=(type,name,text,image,width,height,url)=>`<article class="card agent-tool"><span class="agent-tool-type">${type}</span><h3>${name}</h3><a class="agent-screenshot" href="assets/agent-tools/${image}" target="_blank" rel="noopener" aria-label="查看${name}完整界面截图"><img src="assets/agent-tools/${image}" alt="${name}官方界面截图" width="${width}" height="${height}"></a><p>${text}</p><a href="${url}" target="_blank" rel="noopener">了解${name==='TRAE'?' TRAE':name} ↗</a></article>`;
@@ -15,6 +16,7 @@ window.Lessons=(()=>{
     evaluate([a,b,c]){return [!b,!c,!a&&!b];}
   };
   const prompts={
+    deployTrae:'使用「一键部署」插件，部署这个小游戏，并给我访问链接。',
     installSpace:'请从以下地址下载互动空间 Skill 进行安装及创作引导：https://lf3-developer-sign.bytemastatic.com/mgplatform/uploads/interaction-space-skills/20261124-e57ee7363c0ebb37/interactive-space.zip?lk3s=280c9438&x-expires=2111118122&x-signature=8U5ejR2nQPnzJtDQmIgLc2fZsBY%3D',
     authorizeSpace:'帮我完成mcp配置和授权',
     previewSpace:'上传并获取体验二维码',
@@ -101,7 +103,12 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
         <p id="sound-demo-status" class="callout" aria-live="polite">点击「演示一遍」，或直接拖动猫猫试试。</p>
       </div>
     </div><a class="button polish-game-link" href="https://www.bilibili.com/toy/stretchycats/index.html" target="_blank" rel="noopener">体验完整游戏</a>`);
-  content.splice(14,0,()=>`${chapterHeading(15,'部署与发布','把做好的小游戏，发布到抖音互动空间。')}
+  content.splice(14,0,()=>`${chapterHeading(15,'部署与发布','把小游戏部署成网页，或发布到抖音互动空间。')}
+    <section class="card publish-trae" aria-labelledby="publish-trae-title">
+      <div class="publish-trae-copy"><div class="publish-step-heading"><h2 id="publish-trae-title">TRAE 一键部署</h2><button class="button secondary publish-copy" data-copy-prompt="deployTrae">复制部署指令</button></div><p>插件市场 → 搜索「一键部署」→ 安装后点击「使用」</p><blockquote>${prompts.deployTrae}</blockquote></div>
+      <a class="publish-trae-image" href="assets/agent-tools/trae-one-click-deploy.png" target="_blank" rel="noopener" aria-label="查看 TRAE 一键部署插件截图"><img src="assets/agent-tools/trae-one-click-deploy.png" alt="TRAE 插件市场中搜索一键部署，并点击使用" width="1848" height="764"></a>
+    </section>
+    <h2 class="publish-section-title">抖音互动空间</h2>
     <div class="publish-steps">
       <article class="card publish-step publish-install"><span class="big-number">01</span><div><div class="publish-step-heading"><h2>安装 Skill<span class="publish-install-subtitle">，开始创作</span></h2><button class="button secondary publish-copy" data-copy-prompt="installSpace">复制安装指令</button></div><p>复制指令发给 Agent，安装后描述玩法。</p><textarea class="publish-install-command" readonly rows="3" aria-label="互动空间 Skill 完整安装指令" spellcheck="false">${prompts.installSpace.replaceAll('&','&amp;')}</textarea></div></article>
       <article class="card publish-step"><span class="big-number">02</span><div><div class="publish-step-heading"><h2>配置与授权</h2><button class="button secondary publish-copy" data-copy-prompt="authorizeSpace">复制</button></div><blockquote>帮我完成mcp配置和授权</blockquote><p>在授权页面点击确认。</p></div></article>
@@ -109,10 +116,30 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
       <article class="card publish-step"><span class="big-number">04</span><div><h2>提交审核，发布作品</h2><p>在作品管理中核对信息并提交审核。审核通过后，即可在抖音发布。</p></div></article>
     </div>
     <div class="publish-bottom"><p class="publish-ready"><strong>发布前准备</strong><span>离线 ZIP ≤ 8 MB · 根目录 index.html · 300 × 300 图标</span></p><div class="publish-links"><a class="button secondary" href="https://bytedance.larkoffice.com/wiki/IoDqwLUjeiLyEYkX5z3cKBAyncc" target="_blank" rel="noopener">打开创作指南 ↗</a><a class="button" href="https://creator.douyin.com/creator-micro/hamlet_world/projects?tab=interaction" target="_blank" rel="noopener">进入作品管理 ↗</a></div></div>`);
-  const overview=()=>`${heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。')}<div class="overview-grid">${[
-    ['01','理解规则',[1,2,3,4,5,6]],
-    ['02','做出游戏',[7,8,9,10,11]],
-    ['03','完善作品',[12,13,14,15,16]]
-  ].map(([step,label,chapters])=>`<section class="card overview-card"><span class="big-number">${step}</span><h2>${label}</h2><div class="overview-chapters">${chapters.map(n=>`<a href="#${n}"><span>${String(n).padStart(2,'0')}</span>${titles[n-1]}<i aria-hidden="true">→</i></a>`).join('')}</div></section>`).join('')}</div>`;
+  const referenceItem=(title,author,url='')=>url?`<a class="reference-item" href="${url.replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer"><strong class="reference-title">${title}</strong>${author?`<span class="reference-author">${author}</span>`:''}<span class="reference-arrow" aria-hidden="true">↗</span></a>`:`<div class="reference-item"><strong class="reference-title">${title}</strong><span class="reference-author">${author}</span></div>`;
+  content.push(()=>`${chapterHeading(17,'参考文献与推荐资料','游戏、视频、书籍与文章，继续探索解谜与游戏设计。')}
+    <div class="references-grid">
+      <section class="card references-section" aria-labelledby="reference-games"><h2 id="reference-games">游戏</h2>
+        ${referenceItem('猫是液体','分形噪波','https://www.bilibili.com/toy/stretchycats/index.html')}
+        ${referenceItem('14种扫雷变体','Alith Games / Artless Games','https://store.steampowered.com/app/1865060/?l=schinese')}
+        ${referenceItem('沉星之序','Jonathan Blow / Thekla, Inc.','https://store.steampowered.com/app/499170/?l=schinese')}
+        ${referenceItem('Nikoli 经典逻辑谜题','Nikoli','https://www.nikoli.co.jp/en/puzzles/')}
+      </section>
+      <section class="card references-section" aria-labelledby="reference-videos"><h2 id="reference-videos">视频</h2>
+        ${referenceItem('挪车里的数学宇宙【分形噪波实验室】搜索算法·状态空间·图论·群论','分形噪波','https://www.bilibili.com/video/BV1JAnd63Ec7')}
+        ${referenceItem('【聊聊解谜游戏】谜题难度怎么量化？试试从状态空间入手','agoo自己做游戏','https://www.bilibili.com/video/BV1daKizZEa8/?spm_id_from=333.337.search-card.all.click&vd_source=a37933b75a19abd6fb410eac7ddeee84')}
+      </section>
+      <div class="references-aside">
+        <section class="card references-section" aria-labelledby="reference-books"><h2 id="reference-books">书籍与文章</h2>
+          ${referenceItem('游戏设计艺术','Jesse Schell（杰西·谢尔）')}
+          ${referenceItem('诗篇46的秘密','Brian Moriarty','https://www.gcores.com/articles/97444')}
+        </section>
+        <section class="card references-section" aria-labelledby="reference-about"><h2 id="reference-about">关于我</h2>
+          ${referenceItem('分形噪波','','https://space.bilibili.com/77365669')}
+          ${referenceItem('分形噪波','','https://www.xiaohongshu.com/user/profile/6352badd000000001901f93b')}
+        </section>
+      </div>
+    </div>`);
+  const overview=()=>heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。');
   return {titles,content,prompts,overview,islandPuzzle};
 })();

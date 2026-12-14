@@ -1,0 +1,44 @@
+/* 两种发布方式按上下顺序呈现，保留原互动空间步骤。 */
+.publish-trae { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,.48fr); gap:20px; align-items:center; padding:16px 20px; }
+.publish-trae-copy { min-width:0; }
+.publish-trae .publish-step-heading { margin-bottom:6px; }
+.publish-trae h2 { font-size:23px; line-height:1.4; }
+.publish-trae p { font-size:14px; line-height:1.6; }
+.publish-trae blockquote { margin:6px 0 0; font-size:16px; line-height:1.5; font-weight:600; color:var(--accent); }
+.publish-trae .publish-copy { min-height:30px; padding:4px 10px; font-size:12px; white-space:nowrap; }
+.publish-trae-image { display:block; min-width:0; }
+.publish-trae-image img { display:block; width:100%; height:auto; max-height:104px; object-fit:contain; border-radius:7px; }
+.publish-section-title { font-size:23px; line-height:1.4; flex-shrink:0; }
+@media (min-width:901px) and (min-height:501px) {
+  #lesson:has(.publish-trae) { gap:8px; padding-bottom:16px; }
+  #lesson:has(.publish-trae) .publish-steps { gap:12px; }
+  #lesson:has(.publish-trae) .publish-step.card { padding:14px 16px; gap:10px; }
+  #lesson:has(.publish-trae) .publish-step h2 { font-size:19px; line-height:1.4; }
+  #lesson:has(.publish-trae) .publish-step.card p { font-size:13px; line-height:1.5; }
+  #lesson:has(.publish-trae) .publish-step blockquote { font-size:16px; line-height:1.45; margin:5px 0; }
+  #lesson:has(.publish-trae) .publish-install-command { height:60px; padding:8px 10px; font-size:12px; line-height:1.5; margin-top:8px; }
+  #lesson:has(.publish-trae) .publish-bottom { padding-top:10px; gap:12px; }
+  #lesson:has(.publish-trae) .publish-ready { font-size:12px; gap:3px; }
+  #lesson:has(.publish-trae) .publish-ready strong { font-size:14px; }
+  #lesson:has(.publish-trae) .publish-links .button { min-height:34px; font-size:13px; padding:6px 12px; }
+}
+@media (min-width:901px) and (max-height:780px) and (min-height:501px) {
+  #lesson:has(.publish-trae) { gap:6px; padding-top:16px; padding-bottom:10px; }
+  .publish-trae { padding:12px 16px; gap:14px; }
+  .publish-trae h2,.publish-section-title { font-size:20px; }
+  .publish-trae p { font-size:13px; }
+  .publish-trae blockquote { font-size:14px; margin-top:4px; }
+  .publish-trae-image img { max-height:80px; }
+  #lesson:has(.publish-trae) .publish-step.card { padding:10px 12px; gap:8px; }
+  #lesson:has(.publish-trae) .publish-step h2 { font-size:17px; }
+  #lesson:has(.publish-trae) .publish-step blockquote { font-size:14px; margin:4px 0; }
+  #lesson:has(.publish-trae) .publish-steps { gap:8px; }
+  #lesson:has(.publish-trae) .publish-install-command { height:44px; margin-top:6px; padding:6px 8px; }
+  #lesson:has(.publish-trae) .publish-bottom { padding-top:8px; }
+}
+@media (max-width:900px) {
+  .publish-trae { grid-template-columns:1fr; padding:12px 14px; gap:10px; }
+  .publish-trae-image img { max-height:100px; }
+  .publish-trae h2,.publish-section-title { font-size:19px; }
+  .publish-trae .publish-step-heading { flex-wrap:wrap; }
+}
