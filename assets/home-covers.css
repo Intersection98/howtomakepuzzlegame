@@ -1,5 +1,13 @@
 /* 完整封面仅在首页正文平铺，不使用遮罩或透明处理。 */
 .home-cover-wall { flex: 1; min-height: 0; }
+.book-quote-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,56px);align-items:center}
+.overview-book{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0}
+.overview-book img{display:block;width:min(100%,54dvh,500px);height:auto;min-height:0;object-fit:contain}
+.overview-book figcaption{font-size:13px;line-height:1.5;color:var(--muted);flex-shrink:0}
+.book-quote{min-width:0;margin:0;padding-left:28px;border-left:3px solid var(--accent)}
+.book-quote::before{content:"“";display:block;font:80px/.8 Georgia,serif;color:var(--accent);margin-bottom:14px}
+.book-quote p{font-size:clamp(26px,2.4vw,38px);font-weight:600;line-height:1.6;letter-spacing:.5px;text-wrap:balance}
+@media(max-width:700px){.book-quote-layout{grid-template-columns:1fr;gap:18px;align-content:center}.overview-book img{width:min(100%,35dvh,280px)}.book-quote{padding-left:18px}.book-quote::before{font-size:48px;margin-bottom:8px}.book-quote p{font-size:22px;line-height:1.5}}
 .cover-mosaic { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(4,minmax(0,1fr)); gap: 12px; height: 100%; }
 .cover-tile { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; border-radius: 6px; cursor: pointer; }
 .cover-tile > img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }

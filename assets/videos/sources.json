@@ -1,0 +1,37 @@
+[
+  {
+    "game": "Cookie Clicker",
+    "developer": [
+      "Orteil",
+      "DashNet"
+    ],
+    "appId": 1454400,
+    "movieId": 256849430,
+    "movieTitle": "Simplified Chinese",
+    "source": "https://store.steampowered.com/app/1454400/",
+    "stream": "https://video.akamai.steamstatic.com/store_trailers/1454400/397167/9817d81224f3192c70c6cce8636de5f775005a5f/1750690825/hls_264_master.m3u8?t=1630523115",
+    "file": "cookie-clicker.mp4",
+    "poster": "cookie-clicker.jpg",
+    "width": 1920,
+    "height": 1080,
+    "duration": 113.194667,
+    "bytes": 81968850
+  },
+  {
+    "game": "Vampire Survivors - 吸血鬼幸存者",
+    "developer": [
+      "poncle"
+    ],
+    "appId": 1794680,
+    "movieId": 256964120,
+    "movieTitle": "Refreshed Trailer",
+    "source": "https://store.steampowered.com/app/1794680/",
+    "stream": "https://video.akamai.steamstatic.com/store_trailers/1794680/598026/b3a9771de005c30237b53d84932fd2e792f298c0/1750736849/hls_264_master.m3u8?t=1692280956",
+    "file": "vampire-survivors.mp4",
+    "poster": "vampire-survivors.jpg",
+    "width": 1920,
+    "height": 1080,
+    "duration": 60.021029,
+    "bytes": 44278326
+  }
+]

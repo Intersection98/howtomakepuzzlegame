@@ -12,10 +12,10 @@ window.ToyCovers = [
     "url": "https://www.bilibili.com/toy/gooseringtoss/index.html"
   },
   {
-    "id": "63055803448320",
-    "title": "TOY游戏世界·创刊号",
-    "file": "toygameworld.webp",
-    "url": "https://www.bilibili.com/toy/toygameworld/index.html"
+    "id": "66315242969088",
+    "title": "3D发泡笔",
+    "file": "PuffyPen3D.webp",
+    "url": "https://www.bilibili.com/toy/PuffyPen3D/index.html"
   },
   {
     "id": "62321208851456",

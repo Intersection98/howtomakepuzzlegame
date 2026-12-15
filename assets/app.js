@@ -6,6 +6,7 @@
   const storeKey = 'logic-tutorial-v1';
   const lastChapter = Lessons.titles.length;
   const pageCount = lastChapter + 1;
+  const pageRoutes=['0','0-book','1','1-tech-art','2','2-cookie-clicker','2-vampire-survivors',...Array.from({length:lastChapter-2},(_,i)=>String(i+3))];
   const artStyle=document.createElement('style');artStyle.textContent=ProjectAssets.style;document.head.append(artStyle);
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { saved = {}; }
@@ -29,6 +30,11 @@
     if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=15?n+1:n);
     if(Number.isInteger(saved.last)&&saved.last>=15)saved.last+=1;
     saved.chapterLayout=5;
+  }
+  if(saved.chapterLayout<6){
+    if(Array.isArray(saved.done))saved.done=saved.done.map(n=>Number.isInteger(n)&&n>=1?n+1:n);
+    if(Number.isInteger(saved.last)&&saved.last>=1)saved.last+=1;
+    saved.chapterLayout=6;
   }
   saved.done = Array.isArray(saved.done) ? [...new Set(saved.done.filter(n=>Number.isInteger(n)&&n>=0&&n<=lastChapter))] : [];
   saved.checks ||= {}; saved.games ||= {};
@@ -66,8 +72,14 @@
   $('#close-menu').onclick=()=>{closeMenu();$('#menu').focus();};
   $$('.toc-link').forEach(a=>a.addEventListener('click',closeMenu));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);}});
-  $('#previous').onclick=()=>{location.hash=chapter-1;};
-  $('#next').onclick=()=>{location.hash=chapter===lastChapter?12:chapter+1;};
+  function navigatePage(direction){
+    if(direction>0&&chapter===lastChapter){location.hash='13';return;}
+    const route=location.hash.slice(1)||'0',index=pageRoutes.indexOf(route);
+    const destination=pageRoutes[(index<0?pageRoutes.indexOf(String(chapter)):index)+direction];
+    if(destination!==undefined)location.hash=destination;
+  }
+  $('#previous').onclick=()=>navigatePage(-1);
+  $('#next').onclick=()=>navigatePage(1);
   $('#complete').onclick=()=>{
     saved.done=saved.done.includes(chapter)?saved.done.filter(n=>n!==chapter):[...saved.done,chapter];
     persist();progress();toast(saved.done.includes(chapter)?'已记录本章完成':'已取消本章完成标记');
@@ -91,11 +103,18 @@
   }
   const theme=()=>{const css=getComputedStyle(document.documentElement);return Object.fromEntries(['accent','ink','muted','line','accent-soft','navy','font'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));};
   function show(focus = false) {
+    $$('#lesson video').forEach(video=>{video.pause();video.removeAttribute('src');video.load();});
     views.forEach(v=>v.dispose());views=[];charts.forEach(c=>c.dispose());charts=[];cleanups.forEach(f=>f());cleanups=[];Classics.dispose();
-    const n=Number(location.hash.slice(1));chapter=n>=0&&n<=lastChapter&&Number.isInteger(n)?n:0;
+    let route=location.hash.slice(1);
+    const legacyRoute={'0-industry':'1','1-cookie-clicker':'2-cookie-clicker','1-vampire-survivors':'2-vampire-survivors'}[route];
+    if(legacyRoute){history.replaceState(null,'','#'+legacyRoute);route=legacyRoute;}
+    const n=Number(route.split('-')[0]);chapter=n>=0&&n<=lastChapter&&Number.isInteger(n)?n:0;
+    const overviewBook=chapter===0&&location.hash==='#0-book';
+    const genreVideo=chapter===2?Lessons.genreVideos[route]:null;
+    const technicalArt=chapter===1&&route==='1-tech-art';
     document.body.classList.toggle('is-home',chapter===0);
-    coverWall.hidden=chapter!==0;
-    if(chapter===0&&!coverWall.firstElementChild&&window.ToyCovers?.length){
+    coverWall.hidden=chapter!==0||overviewBook;
+    if(chapter===0&&!overviewBook&&!coverWall.firstElementChild&&window.ToyCovers?.length){
       const mosaic=document.createElement('div');mosaic.className='cover-mosaic';
       const tiles=document.createDocumentFragment();
       for(const cover of window.ToyCovers){
@@ -113,14 +132,14 @@
       mosaic.append(tiles);coverWall.append(mosaic);
     }
     saved.last=chapter;persist();document.body.classList.remove('menu-open');$('#menu').setAttribute('aria-expanded',false);
-    $('#lesson').innerHTML=chapter===0?Lessons.overview():Lessons.content[chapter-1]();
-    if(chapter===0)$('#lesson').append(coverWall);
+    $('#lesson').innerHTML=chapter===0?(overviewBook?Lessons.overviewBook():Lessons.overview()):technicalArt?Lessons.technicalArtMap():genreVideo?Lessons.genreVideo(genreVideo):Lessons.content[chapter-1]();
+    if(chapter===0&&!overviewBook)$('#lesson').append(coverWall);
     $('#lesson').scrollTop=0;
-    document.title=`${chapter}. ${chapter===0?'教程总览':Lessons.titles[chapter-1]} · 从 0 开始做逻辑解谜游戏`;
-    $('#previous').disabled=chapter===0;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':chapter===0?'开始第 1 章 →':'下一页 →';
+    document.title=`${chapter}. ${technicalArt?'技术美术能力图':genreVideo?.title||(chapter===0?'教程总览':Lessons.titles[chapter-1])} · 从 0 开始做逻辑解谜游戏`;
+    $('#previous').disabled=chapter===0&&!overviewBook;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':overviewBook?'开始第 1 章 →':technicalArt?'进入第 2 章 →':route==='2-vampire-survivors'?'进入第 3 章 →':'下一页 →';
     progress();
     $$('[data-copy-prompt]').forEach(b=>b.onclick=()=>copy(Lessons.prompts[b.dataset.copyPrompt]));
-    ({2:initKeys,4:initClassics,7:initAgent,8:initNumber,9:initCats,10:initPush,11:initMechanisms,12:initEditor,13:initDifficulty,14:initPolish,16:initFinish}[chapter])?.();
+    ({3:initKeys,5:initClassics,8:initAgent,9:initNumber,10:initCats,11:initPush,12:initMechanisms,13:initEditor,14:initDifficulty,15:initPolish,17:initFinish}[chapter])?.();
     if(focus){window.scrollTo({top:0,behavior:'instant'});$('#lesson').focus({preventScroll:true});}
   }
   function initKeys() {
@@ -173,10 +192,11 @@
     let view=null;
     const select=mode=>{
       const cats=mode==='cats';
-      for(const [name,id] of Object.entries({sliding:'sliding-flavor',rush:'rush-flavor',cats:'cat-flavor'}))$('#'+id).hidden=name!==mode;
+      for(const [name,id] of Object.entries({sliding:'sliding-flavor',rush:'rush-flavor',murdoku:'murdoku-flavor',cats:'cat-flavor'}))$('#'+id).hidden=name!==mode;
       const headings={
         sliding:['从 Klotski 到华容道','规则不变，为滑块加上人物与故事。'],
         rush:['Rush Hour：把滑块变成堵车','车辆的朝向，也成了解谜规则。'],
+        murdoku:['Murdoku：把解题变成破案','用人物与案发现场，让逻辑推理更有代入感。'],
         cats:['让连线变成伸长猫','规则不变，用角色让玩法更有记忆点。']
       };
       $('.chapter-heading h1').textContent=headings[mode][0];
@@ -194,7 +214,8 @@
       compare.textContent=view.cat?'对比数字原型':'返回猫猫版本';
       compare.setAttribute('aria-pressed',!view.cat);
     };
-    select(new URLSearchParams(location.search).get('flavor')==='rush'?'rush':'sliding');
+    const initial=new URLSearchParams(location.search).get('flavor');
+    select(['sliding','rush','murdoku','cats'].includes(initial)?initial:'sliding');
   }
   function initPush() { levelPicker('push-level','push-game'); }
   function initMechanisms() {
@@ -428,9 +449,9 @@
   }
   window.addEventListener('resize',()=>charts.forEach(c=>c.resize()));
   window.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.target.closest('input,select,textarea,button,.puzzle-board')||$('#editor-dialog')?.open)return;
-    if(['ArrowRight','PageDown'].includes(e.key)&&chapter<lastChapter){e.preventDefault();location.hash=chapter+1;}
-    if(['ArrowLeft','PageUp'].includes(e.key)&&chapter>0){e.preventDefault();location.hash=chapter-1;}
+    if(e.defaultPrevented||e.target.closest('input,select,textarea,button,video,.puzzle-board')||$('#editor-dialog')?.open)return;
+    if(['ArrowRight','PageDown'].includes(e.key)&&chapter<lastChapter){e.preventDefault();$('#next').click();}
+    if(['ArrowLeft','PageUp'].includes(e.key)&&(chapter>0||location.hash==='#0-book')){e.preventDefault();$('#previous').click();}
   });
   window.addEventListener('hashchange',()=>show(true));
   show();

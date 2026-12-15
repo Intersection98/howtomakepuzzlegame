@@ -130,6 +130,14 @@ main{width:100%;max-width:1230px;margin:0 auto;padding:24px 36px 20px;flex:1;min
 @media(max-width:600px) and (max-height:740px){.genre-page{gap:6px}.genre-card{padding:5px 8px;row-gap:1px}.genre-card .genre-name{font-size:12.5px}.genre-example{font-size:9px}.genre-card p{font-size:9.5px;line-height:1.25}.genre-note{font-size:9.5px}#lesson:has(.genre-page) .chapter-heading .lede{display:none}}
 @media(max-height:500px) and (min-width:601px){.genre-page{gap:5px}.genre-grid{gap:5px}.genre-card{grid-template-columns:18px minmax(0,1fr);column-gap:6px;row-gap:0;padding:4px 7px}.genre-card svg{width:18px;height:18px}.genre-card .genre-name{font-size:11.5px;line-height:1.2;flex-direction:row;align-items:baseline;gap:0 6px}.genre-example{font-size:9px}.genre-card p{font-size:9px;line-height:1.2}.genre-note{font-size:9px;line-height:1.2}#lesson:has(.genre-page) .chapter-heading .lede{display:none}}
 .flavor-pages{display:flex;flex-direction:column;flex:1;min-height:0}
+@media(min-width:901px) and (max-width:1100px) and (min-height:501px){#state-chart{height:27dvh}}
+@media(max-width:600px) and (max-height:740px){#state-chart{height:18dvh}}
+.murdoku-photo{margin:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.murdoku-photo img{display:block;width:auto;max-width:100%;height:min(46dvh,440px);object-fit:contain;border-radius:10px;border:1px solid var(--line)}
+.murdoku-photo figcaption{text-align:center;font-size:12px;line-height:1.6;color:var(--muted)}
+.murdoku-photo figcaption a{text-underline-offset:3px}
+@media(max-width:600px){.murdoku-photo img{height:26dvh}.murdoku-photo figcaption{font-size:10px}.murdoku-flavor .demo-notes>.points{grid-template-columns:1fr;gap:7px}.murdoku-flavor .demo-notes>.points h3{font-size:13px}.murdoku-flavor .demo-notes>.points p{font-size:11px}}
+@media(max-height:500px) and (min-width:601px){.murdoku-photo img{height:40dvh}.murdoku-photo figcaption{font-size:9px}.murdoku-photo{gap:4px}}
 .rush-photo{margin:0;min-width:0}
 .rush-photo img{display:block;width:100%;height:auto;max-height:42dvh;object-fit:contain;border-radius:10px}
 @media(max-width:600px){.rush-photo img{max-height:23dvh}.rush-flavor .demo-notes>.points{grid-template-columns:1fr;gap:8px}.rush-flavor .demo-notes>.points h3{font-size:14px}.rush-flavor .demo-notes>.points p{font-size:12px}}

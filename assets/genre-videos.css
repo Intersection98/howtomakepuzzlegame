@@ -1,0 +1,5 @@
+.genre-video-page{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0}
+.genre-video-player{display:block;width:min(100%,96dvh,960px);aspect-ratio:16/9;min-height:0;border:1px solid var(--line);border-radius:10px;background:#161616;object-fit:contain}
+.genre-video-page figcaption{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(100%,96dvh,960px);font-size:13px;line-height:1.5;color:var(--muted);flex-shrink:0}
+.genre-video-page a{text-underline-offset:4px}
+@media(max-width:600px){.genre-video-page{gap:8px}.genre-video-page figcaption{font-size:12px;gap:10px}}
