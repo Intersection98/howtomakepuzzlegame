@@ -21,7 +21,7 @@ window.Lessons=(()=>{
     installSpace:'请从以下地址下载互动空间 Skill 进行安装及创作引导：https://lf3-developer-sign.bytemastatic.com/mgplatform/uploads/interaction-space-skills/20261124-e57ee7363c0ebb37/interactive-space.zip?lk3s=280c9438&x-expires=2111118122&x-signature=8U5ejR2nQPnzJtDQmIgLc2fZsBY%3D',
     authorizeSpace:'帮我完成mcp配置和授权',
     previewSpace:'上传并获取体验二维码',
-    numberLevel:`做一个 5×5 的数连游戏，按照数量的规则，相同数字相连并且需要铺满盘面，需要验证有解。使用网页实现，需要验证可以通关。需要提供撤销、重试、提示功能。需要适配网页端和移动端。`,
+    numberLevel:`做一个 5×5 的数连游戏，按照数连的规则，相同数字相连并且需要铺满盘面，需要验证有解。使用网页实现，需要验证可以通关。需要提供撤销、重试、提示功能。需要适配网页端和移动端。`,
     agent:`做一个可离线打开的逻辑解谜小游戏。先完成数连原型：5×5 棋盘、两对数字、必须铺满所有可走格；正交连接，不能交叉或经过其他端点。支持拖动、点击、键盘、重置与撤销。
 先定义 level、state、move 和 won，再实现界面。输入和求解器共用规则。实际打开网页，回放正确解，检查非法动作、撤销和快速拖动。交付 HTML 和验证结果。`,
     prototype:`以原版第05关“午后挤一挤”做一个 5×5 数连原型，四对数字，必须填满25格。
