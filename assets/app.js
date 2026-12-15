@@ -135,7 +135,7 @@
     $('#lesson').innerHTML=chapter===0?(overviewBook?Lessons.overviewBook():Lessons.overview()):technicalArt?Lessons.technicalArtMap():genreVideo?Lessons.genreVideo(genreVideo):Lessons.content[chapter-1]();
     if(chapter===0&&!overviewBook)$('#lesson').append(coverWall);
     $('#lesson').scrollTop=0;
-    document.title=`${chapter}. ${technicalArt?'技术美术能力图':genreVideo?.title||(chapter===0?'教程总览':Lessons.titles[chapter-1])} · 从 0 开始做逻辑解谜游戏`;
+    document.title=`${chapter}. ${technicalArt?'技术美术能力图':genreVideo?.title||(chapter===0?'教程总览':Lessons.titles[chapter-1])} · 从0开始做游戏`;
     $('#previous').disabled=chapter===0&&!overviewBook;$('#next').textContent=chapter===lastChapter?'回到编辑器 →':overviewBook?'开始第 1 章 →':technicalArt?'进入第 2 章 →':route==='2-vampire-survivors'?'进入第 3 章 →':'下一页 →';
     progress();
     $$('[data-copy-prompt]').forEach(b=>b.onclick=()=>copy(Lessons.prompts[b.dataset.copyPrompt]));

@@ -135,7 +135,7 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
         ${referenceItem('诗篇46的秘密','Brian Moriarty','https://www.gcores.com/articles/97444')}
       </section>
     </div>`);
-  const overview=()=>heading(0,'用AI做游戏：从0开始做一款逻辑解谜游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。');
+  const overview=()=>heading(0,'从0开始做游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。');
   const overviewBook=()=>`${chapterHeading(0,'游戏设计艺术','Jesse Schell（杰西·谢尔）')}<div class="book-quote-layout"><figure class="overview-book"><img src="assets/books/art-of-game-design-third-edition.jpg" alt="《游戏设计艺术》第3版真实书籍封面" width="800" height="800"><figcaption>第3版 · 电子工业出版社</figcaption></figure><blockquote class="book-quote"><p>工作和游戏，<br>等同于奴役和自由。</p></blockquote></div>`;
   const genreVideos={
     '2-cookie-clicker':{title:'Cookie Clicker',description:'增量与放置：点击饼干，购买生产设施，让产出不断增长。',file:'cookie-clicker',source:'https://store.steampowered.com/app/1454400/'},
