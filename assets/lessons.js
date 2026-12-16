@@ -6,6 +6,7 @@ window.Lessons=(()=>{
   titles.splice(14,0,'部署与发布');
   titles.push('参考文献与推荐资料');
   titles.unshift('游戏行业分工');
+  titles.push('课后跟练与反馈');
   const chapterHeading=(n,title,text,author='')=>`<div class="chapter-heading"><div class="eyebrow">CHAPTER ${String(n).padStart(2,'0')} / ${titles.length}</div><h1>${title}</h1>${author?`<p class="case-author">作者：${author}</p>`:''}<p class="lede">${text}</p></div>`;
   const heading=(n,title,text,renumber=true,author='')=>chapterHeading(n===11?titles.indexOf('更多的话')+1:n===0?0:(renumber&&n>=4?n+2:n)+2,title,text,author);
   const points=items=>`<div class="points">${items.map(([title,text])=>`<div><h3>${title}</h3><p>${text}</p></div>`).join('')}</div>`;
@@ -133,6 +134,24 @@ starts:[0,3,11,18]；homes:[10,24,21,22]；walkable:0到24全部格子。
       <section class="card references-section" aria-labelledby="reference-books"><h2 id="reference-books">书籍与文章</h2>
         ${referenceItem('游戏设计艺术','Jesse Schell（杰西·谢尔）')}
         ${referenceItem('诗篇46的秘密','Brian Moriarty','https://www.gcores.com/articles/97444')}
+      </section>
+    </div>`);
+  content.push(()=>`${chapterHeading(19,'课后跟练与反馈','提交课后问卷与跟练，查看证书规则和课程资料。')}
+    <div class="course-followup">
+      <div class="course-resources">
+        <section class="card course-resource" aria-labelledby="course-feedback-title">
+          <span class="course-label">课后提交</span><h2 id="course-feedback-title">课后跟练与反馈</h2>
+          <a class="button" href="https://bytedance.larkoffice.com/share/base/form/shrcnMJ1FHNd8UKxYM4cYBMJsod" target="_blank" rel="noopener noreferrer">填写课后问卷 ↗</a>
+        </section>
+        <section class="card course-resource" aria-labelledby="course-library-title">
+          <span class="course-label">继续学习</span><h2 id="course-library-title">课程资料知识库</h2>
+          <a class="button secondary" href="https://bytedance.larkoffice.com/wiki/YOE3wLBAHiW74PkXRTpcKJlznQf" target="_blank" rel="noopener noreferrer">打开课程资料 ↗</a>
+        </section>
+      </div>
+      <section class="course-certificates" aria-labelledby="course-certificates-title">
+        <h2 id="course-certificates-title">打卡 / 证书规则</h2>
+        <div class="course-certificate"><h3>电子结课证书</h3><p>完成六次课的问卷提交，即可获得电子结课证书。</p></div>
+        <div class="course-certificate"><h3>实体证书</h3><p>在六次课问卷中的「随堂练习 / 打卡跟练」里，二选一完成提交，即可获得实体证书。</p></div>
       </section>
     </div>`);
   const overview=()=>heading(0,'从0开始做游戏','理解规则 → 做出原型 → 完成自己的解谜游戏。');
